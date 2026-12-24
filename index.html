@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODE Yalıtım AR-GE Proje Yönetimi</title>
+<style>
+:root{--y:#fcbb30;--yk:#c88a12;--ya:#fff3d6;--ink:#1d1d1b;--ink2:#5f5d58;--bg:#f5f4f0;--card:#fff;--line:#dedbd3;--line2:#eceae4;--iyi:#0b7a1c;--uyari:#8a5a00;--kotu:#b3261e;--plan:#b9b5aa}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #257de0;outline-offset:1px}
+header{background:#fff;border-bottom:4px solid var(--y);position:sticky;top:0;z-index:20}
+.ust{display:flex;align-items:center;gap:18px;padding:8px 24px;max-width:1500px;margin:auto}
+.ust svg{height:46px;width:auto;flex:none}
+.ust h1{font-size:19px;margin:0;font-weight:650}
+.ust .sag{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.kim{font-size:13px;color:var(--ink2);text-align:right;line-height:1.25}
+nav{display:flex;gap:2px;padding:0 18px;max-width:1500px;margin:auto;overflow-x:auto}
+nav button{border:0;background:none;padding:9px 13px;white-space:nowrap;border-bottom:3px solid transparent;color:var(--ink2)}
+nav button:hover{color:var(--ink);background:var(--ya)}
+nav button.on{color:var(--ink);font-weight:650;border-color:var(--ink)}
+main{max-width:1500px;margin:auto;padding:20px 24px 90px}
+h2{font-size:22px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 10px}
+.alt{color:var(--ink2);margin:0 0 16px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 14px;font-weight:550}
+.btn:hover{border-color:var(--ink2)}
+.btn.ana{background:var(--y);border-color:#d99a12}
+.btn.ana:hover{background:#f3ad14}
+.btn.sil{color:var(--kotu)}
+.btn.kucuk{padding:3px 9px;font-size:13px}
+.satir{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bosluk{flex:1}
+.kart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.izgara{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.izgara .kart{margin:0}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:16px}
+.sayi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start}
+button.sayi:hover{border-color:var(--yk)}
+.sayi b{display:block;font-size:27px;line-height:1.2;font-weight:650}
+.sayi span{color:var(--ink2);font-size:13.5px;display:block}
+.suz{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.suz select,.suz input{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 9px;max-width:210px}
+.suz input{min-width:210px}
+.kay{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#3a3a3a;color:#fff;text-align:left;font-weight:600;padding:8px 10px;vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top;overflow-wrap:anywhere;min-width:70px}
+td.s,th.s{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{white-space:nowrap}
+tr.tik{cursor:pointer}
+tr.tik:hover td{background:var(--ya)}
+tfoot td{font-weight:650;border-top:2px solid var(--ink2)}
+.bos{color:var(--ink2);padding:14px 2px;margin:0}
+.et{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;font-size:13px}
+.et i{font-style:normal;font-weight:700}
+.et.iyi i{color:var(--iyi)}.et.uyari i{color:var(--uyari)}.et.kotu i{color:var(--kotu)}.et.gri i{color:var(--ink2)}
+.et.kotu{font-weight:600}
+.rozet{background:var(--ya);border:1px solid #efd9a0;border-radius:5px;padding:1px 7px;font-size:12.5px;white-space:nowrap}
+.cub{position:relative;height:8px;background:var(--line2);border-radius:4px;min-width:80px}
+.cub i{position:absolute;inset:0 auto 0 0;background:var(--yk);border-radius:4px;max-width:100%}
+.cub u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.sek{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 16px;border-bottom:1px solid var(--line)}
+.sek button{border:0;background:none;padding:8px 12px;border-radius:7px 7px 0 0;color:var(--ink2)}
+.sek button:hover{background:var(--ya)}
+.sek button.on{background:var(--ink);color:#fff}
+.sek small{opacity:.75}
+.alan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px}
+.alan>div.u{grid-column:1/-1}
+.alan dt,.alan label{display:block;font-size:13px;color:var(--ink2);margin-bottom:2px}
+.alan dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.alan input,.alan select,.alan textarea,dialog input,dialog select,dialog textarea{width:100%;border:1px solid #bdb9ae;border-radius:6px;padding:7px 9px;background:#fff}
+dialog input[type=checkbox]{width:auto}
+textarea{min-height:74px;resize:vertical}
+td input,td select,td textarea{width:100%;min-width:92px;border:1px solid #cfcbc0;border-radius:5px;padding:5px 6px;background:#fff}
+td textarea{min-height:34px;height:34px;min-width:190px}
+.sabit{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:10px 24px;z-index:30;display:flex;gap:10px;align-items:center;justify-content:center}
+.sabit .btn{color:var(--ink)}
+.not{border:1px solid #efd9a0;background:var(--ya);border-radius:9px;padding:10px 14px;margin-bottom:16px}
+.gantt{min-width:900px}
+.gs{display:grid;grid-template-columns:310px 1fr 108px;align-items:center;border-bottom:1px solid var(--line2);min-height:38px}
+.gs:not(.gb):hover{background:var(--ya)}
+.gs>.ad{padding:5px 10px 5px 0;font-size:13.5px;line-height:1.25;overflow:hidden}
+.gs>.ad button{border:0;background:none;padding:0;text-align:left}
+.gs>.ad button:hover{text-decoration:underline}
+.gz{position:relative;height:100%;min-height:36px;background-repeat:no-repeat}
+.gz i{position:absolute;height:9px;border-radius:3px;min-width:3px}
+.gz .p{top:7px;background:var(--plan)}
+.gz .f{top:20px;background:var(--yk)}
+.gz .ay{position:absolute;top:0;bottom:0;border-left:1px solid var(--line2);font-size:11.5px;color:var(--ink2);padding-left:3px;white-space:nowrap;overflow:hidden}
+.gz .bg{position:absolute;top:0;bottom:0;width:2px;background:var(--kotu)}
+.gb{position:static;min-height:26px}.gb .gz{min-height:24px}
+.lej{display:flex;gap:18px;font-size:13px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
+.lej i{display:inline-block;width:18px;height:9px;border-radius:3px;margin-right:6px}
+.cb{display:grid;grid-template-columns:118px 1fr;gap:3px 10px;align-items:center;margin-bottom:12px;font-size:13.5px}
+.cb .cz{height:13px;border-radius:0 4px 4px 0;min-width:1px}
+.cb .sr{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.mat{display:grid;grid-template-columns:26px 74px repeat(5,minmax(54px,1fr));gap:3px;max-width:640px}
+.mat .h{min-height:50px;border:0;border-radius:5px;display:grid;place-items:center;font-size:17px;font-weight:650}
+.mat .d{background:#eceae4}.mat .o{background:#ffe0a0}.mat .y{background:#f0a59e}
+.mat .e{font-size:13px;color:var(--ink2);display:grid;place-items:center;text-align:center}
+dialog{border:0;border-radius:12px;padding:0;width:min(620px,94vw);box-shadow:0 18px 60px #0005}
+dialog::backdrop{background:#1d1d1b88}
+dialog form,dialog .ic{padding:22px 24px}
+dialog h3{font-size:19px}
+dialog p{margin:0 0 12px}
+dialog .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+dialog .f2 .u{grid-column:1/-1}
+dialog label{font-size:13.5px;color:var(--ink2);display:block}
+.hata{color:var(--kotu);font-weight:600;min-height:1.4em;margin:8px 0}
+#bilgi{position:fixed;right:20px;bottom:74px;z-index:60;background:var(--ink);color:#fff;border-radius:8px;padding:12px 18px;max-width:420px;display:none}
+#bilgi.kotu{background:var(--kotu)}
+.yar h3{margin-top:22px}.yar li{margin-bottom:6px}
+.kaynak{font-size:13px;color:var(--ink2)}
+@media(max-width:900px){.izgara,.alan{grid-template-columns:1fr}.ust{flex-wrap:wrap}.ust .sag{margin-left:0;justify-content:flex-start}main{padding:16px 14px 90px}header{position:static}dialog .f2{grid-template-columns:1fr}}
+@media print{header nav,.ust .sag,.sek,.eko,.sabit,.suz,#bilgi{display:none!important}header{position:static}body{background:#fff;font-size:11.5px}.kart{break-inside:auto;border-color:#ccc}h3{break-after:avoid}tr{break-inside:avoid}main{padding:10px 0}table{font-size:10px}td,th{padding:4px 5px;min-width:0}.kay{overflow:visible}.gantt{min-width:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}}
+</style>
+</head>
+<body>
+<header>
+ <div class="ust"><svg role="img" aria-label="ODE" width="123" height="64" viewBox="0 0 123 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1262_54380)">
+<mask id="mask0_1262_54380" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="111" y="0" width="8" height="7">
+<path d="M111.951 0.271362H118.241V6.67392H111.95L111.951 0.271362Z" fill="#FEFEFE"/>
+</mask>
+<g mask="url(#mask0_1262_54380)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M117.54 3.49186C117.548 2.73282 117.344 2.1133 116.912 1.61666C116.447 1.09698 115.848 0.833304 115.128 0.825624C114.367 0.819224 113.77 1.07138 113.303 1.57954C112.868 2.06722 112.642 2.6829 112.633 3.44194C112.625 4.21634 112.83 4.84098 113.247 5.33506C113.699 5.84706 114.303 6.1197 115.076 6.12866C115.82 6.13506 116.423 5.87522 116.875 5.3645C117.317 4.87426 117.533 4.2445 117.54 3.49186ZM118.241 3.49954C118.231 4.42882 117.932 5.1853 117.344 5.79586C116.751 6.38978 115.986 6.6829 115.07 6.67394C114.124 6.6637 113.374 6.35394 112.786 5.74978C112.227 5.1405 111.941 4.37762 111.951 3.43554C111.96 2.51138 112.262 1.74978 112.848 1.15714C113.438 0.546584 114.206 0.261144 115.135 0.271384C116.053 0.280344 116.81 0.581144 117.39 1.19938C117.967 1.80354 118.249 2.56642 118.241 3.49954ZM114.469 3.28578L115.132 3.29346C115.385 3.29474 115.567 3.27298 115.694 3.21026C115.857 3.12962 115.949 2.9709 115.95 2.7341C115.954 2.42178 115.699 2.2605 115.173 2.2541L114.479 2.2477L114.469 3.28578ZM114.464 3.78754L114.449 5.30562L113.853 5.29922L113.89 1.74722L115.226 1.76002C116.096 1.77026 116.524 2.10946 116.517 2.78658C116.51 3.37538 116.201 3.69282 115.593 3.75042L116.578 5.3261L115.895 5.3197L115.006 3.79266L114.464 3.78754Z" fill="black"/>
+</g>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M68.5005 35.9462L63.2691 39.945L52.2248 24.7334L56.786 21.4387C59.8456 19.1334 62.3505 19.529 62.3505 19.529C62.3505 19.529 67.1808 19.936 70.0252 26.3462C72.9016 32.759 68.5005 35.9462 68.5005 35.9462ZM33.6069 37.2685C30.3999 43.5008 24.0872 42.7174 23.5824 42.7123C23.0699 42.7072 18.5304 41.8099 15.0685 34.3488C14.6342 33.4362 14.2972 32.9792 14.1358 30.4192C14.0076 28.6605 14.5099 25.1712 18.4446 22.5549C22.6535 19.7363 25.9886 20.4378 28.6741 22.5254C31.3647 24.6016 36.8613 31.0502 33.6069 37.2685ZM99.8219 39.1603L96.9596 35.3344L110.814 24.6912L111.911 21.8534L91.9614 28.4646L88.9057 24.9984L105.822 12.1715L106.917 9.33376L83.1759 21.6704C82.6067 19.4478 81.5982 17.3614 80.2098 15.5341C76.129 10.1107 72.3647 8.41344 66.9489 8.70784C61.5215 9.02144 58.0224 11.1821 58.0224 11.1821L46.4617 19.5174C45.0423 16.5853 42.9995 13.9979 40.4757 11.936C35.2098 7.65952 25.8336 7.07072 15.5618 12.9971C5.29 18.9171 1.99335 27.9027 1.39244 28.8218C0.790253 29.7318 -1.62618 36.3021 1.78707 43.5469C7.58088 55.8195 16.9763 56.023 21.9603 55.5878C25.2403 55.3101 38.8639 50.8864 45.2958 39.2717L56.6938 54.8493L74.8913 41.3158C77.1053 39.8259 78.721 38.2374 79.9074 36.7424L93.1517 54.8326L121.788 33.4387L122.883 30.601L99.8206 39.159L99.8219 39.1603Z" fill="#C88A12"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M69.5975 33.1098L64.3661 37.1085L53.3217 21.897L57.883 18.601C60.9426 16.2957 63.4475 16.6925 63.4475 16.6925C63.4475 16.6925 68.2765 17.0996 71.1221 23.5085C73.9973 29.9213 69.5975 33.1098 69.5975 33.1098ZM34.7026 34.4308C31.4969 40.6631 25.1829 39.881 24.6794 39.8759C24.1669 39.8708 19.6274 38.9722 16.1642 31.5124C15.7311 30.5985 15.3929 30.1415 15.2327 27.5828C15.1046 25.8228 15.6056 22.3348 19.5403 19.7172C23.7505 16.8999 27.0856 17.6001 29.7711 19.689C32.4617 21.7639 37.9583 28.2138 34.7039 34.4308H34.7026ZM122.883 30.6023L118.13 23.5508L100.918 36.3239L98.0553 32.4967L111.911 21.8535L106.854 15.5175L93.0584 25.6269L90.0014 22.1607L106.918 9.3351L101.85 2.69958L83.5951 16.7591C83.0182 15.3088 82.2485 13.9428 81.3068 12.6977C77.226 7.2743 73.3246 5.3735 68.1304 5.64742C62.6377 5.7319 57.391 9.59494 57.391 9.59494L47.5574 16.6849C46.1383 13.7525 44.0959 11.1648 41.5727 9.10214C36.3067 4.82438 26.9305 4.23558 16.6588 10.162C6.38699 16.0833 3.09033 25.0689 2.48814 25.9866C1.88596 26.898 -0.530482 33.4669 2.88277 40.7117C8.67786 52.9857 18.072 53.1892 23.0573 52.7527C26.3373 52.4749 39.9596 48.0513 46.3927 36.4365L57.7895 52.0141L75.987 38.4807C78.201 36.9921 79.818 35.4023 81.0031 33.9073L94.2474 51.9975L122.883 30.6023Z" fill="#FCBB30"/>
+<mask id="mask1_1262_54380" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="123" height="64">
+<path d="M0 63.9937H122.885V0.272705H0V63.9937Z" fill="#FEFEFE"/>
+</mask>
+<g mask="url(#mask1_1262_54380)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M14.4443 63.8746H15.6167V59.3639H14.4443V63.8746ZM17.5783 59.3639H18.7493L20.8941 62.121H20.907V59.3639H22.078V63.8746H20.9057L18.7609 61.1098H18.7481V63.8746H17.577L17.5783 59.3639ZM26.5137 60.5249C26.2991 60.3354 26.0236 60.2292 25.7373 60.2254C25.5207 60.2254 25.2337 60.3508 25.2337 60.6017C25.2337 60.859 25.5515 60.9729 25.7552 61.033L26.0537 61.1226C26.6739 61.3134 27.1646 61.6193 27.1646 62.354C27.1646 62.802 27.057 63.2628 26.6995 63.57C26.3395 63.8734 25.8744 63.9924 25.4182 63.9924C24.8455 63.9924 24.2959 63.8081 23.8359 63.4791L24.3381 62.5345C24.6303 62.7905 24.9711 63.0004 25.3785 63.0004C25.6476 63.0004 25.9461 62.8634 25.9461 62.546C25.9461 62.2234 25.4913 62.098 25.2337 62.0314C24.4996 61.8215 24.0153 61.6308 24.0153 60.7578C24.0153 59.8426 24.6674 59.2436 25.5694 59.2436C26.0294 59.2436 26.5791 59.3882 26.9788 59.6148L26.5137 60.5249ZM32.8251 59.3639V61.8996C32.8251 62.4743 32.8008 63.0606 32.3536 63.4906C31.9706 63.8554 31.3901 63.9937 30.8584 63.9937C30.3267 63.9937 29.7463 63.8554 29.3658 63.4906C28.9173 63.0606 28.8917 62.4743 28.8917 61.8996V59.3639H30.0641V61.7383C30.0641 62.3246 30.1063 62.9646 30.8584 62.9646C31.6118 62.9646 31.6528 62.3246 31.6528 61.7383V59.3639H32.8251ZM35.9347 62.8814H37.339V63.8746H34.7637V59.3639H35.9347V62.8814ZM40.8842 60.7578H40.8714L40.3871 62.1927H41.3608L40.8842 60.7578ZM40.0642 63.09L39.7541 63.8734H38.5113L40.2436 59.3639H41.5236L43.2199 63.8734H41.9707L41.6786 63.09H40.0642ZM46.3821 63.8734H45.2123V60.3572H44.2437V59.3639H47.3507V60.3572H46.3821V63.8734ZM50.1425 60.3559V61.1047H51.4635V62.098H50.1438V62.8814H51.5352V63.8734H48.9715V59.3639H51.5352V60.3572L50.1425 60.3559ZM55.9286 60.5249C55.714 60.3355 55.4385 60.2293 55.1522 60.2254C54.937 60.2254 54.65 60.3508 54.65 60.6017C54.65 60.859 54.9664 60.9729 55.1689 61.033L55.4687 61.1226C56.0901 61.3134 56.5808 61.6193 56.5808 62.354C56.5808 62.802 56.4732 63.2628 56.1132 63.57C55.7544 63.8734 55.2893 63.9924 54.8345 63.9924C54.2605 63.9924 53.7121 63.8081 53.2508 63.4791L53.7531 62.5345C54.0452 62.7905 54.3873 63.0004 54.7935 63.0004C55.0625 63.0004 55.3611 62.8634 55.3611 62.546C55.3611 62.2234 54.9062 62.098 54.65 62.0314C53.9145 61.8215 53.4302 61.6308 53.4302 60.7578C53.4302 59.8426 54.0824 59.2436 54.9844 59.2436C55.4456 59.2436 55.994 59.3882 56.3937 59.6148L55.9286 60.5249ZM63.3701 63.8734H62.1991V60.3572H61.2305V59.3639H64.3388V60.3572H63.3701V63.8734ZM68.8206 61.1047V59.3639H69.9929V63.8734H68.8206V62.0263H67.1293V63.8734H65.9583V59.3639H67.1293V61.1047H68.8206ZM73.1256 60.3559V61.1047H74.4453V62.098H73.1256V62.8814H74.5183V63.8734H71.9545V59.3639H74.517V60.3572L73.1256 60.3559ZM80.8541 60.3559V61.1047H82.1379V62.098H80.8541V63.8734H79.683V59.3639H82.2711V60.3572L80.8541 60.3559ZM88.0265 59.3639V61.8996C88.0265 62.4743 88.0022 63.0606 87.5537 63.4906C87.1719 63.8554 86.5928 63.9937 86.0598 63.9937C85.5281 63.9937 84.9477 63.8554 84.5659 63.4906C84.1174 63.0606 84.0931 62.4743 84.0931 61.8996V59.3639H85.2654V61.7383C85.2654 62.3246 85.3077 62.9646 86.0598 62.9646C86.8132 62.9646 86.8542 62.3246 86.8542 61.7383V59.3639H88.0265ZM91.7562 63.8734H90.5839V60.3572H89.6153V59.3639H92.7236V60.3572H91.755L91.7562 63.8734ZM98.2535 59.3639V61.8996C98.2535 62.4743 98.2291 63.0606 97.782 63.4906C97.3989 63.8554 96.8197 63.9937 96.2867 63.9937C95.755 63.9937 95.1746 63.8554 94.7941 63.4906C94.3456 63.0606 94.32 62.4743 94.32 61.8996V59.3639H95.4924V61.7383C95.4924 62.3246 95.5346 62.9646 96.2867 62.9646C97.0401 62.9646 97.0811 62.3246 97.0811 61.7383V59.3639H98.2535ZM101.362 61.385H101.477C101.864 61.385 102.288 61.321 102.288 60.8231C102.288 60.3265 101.865 60.2599 101.476 60.2599H101.362V61.385ZM103.937 63.8734H102.48L101.375 62.139H101.362V63.8734H100.191V59.3639H101.942C102.833 59.3639 103.508 59.7889 103.508 60.7514C103.508 61.3735 103.167 61.9124 102.521 62.0263L103.937 63.8734ZM106.623 60.3559V61.1047H107.942V62.098H106.623V62.8814H108.015V63.8734H105.452V59.3639H108.015V60.3572L106.623 60.3559Z" fill="black"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_1262_54380">
+<rect width="123" height="64" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+<h1>AR-GE Proje Yönetimi</h1><div class="sag" id="sag"></div></div>
+ <nav id="nav" aria-label="Sayfalar"></nav>
+</header>
+<main id="ana"></main>
+<div id="cubuk"></div>
+<dialog id="dlg"></dialog>
+<div id="bilgi" role="status"></div>
+<datalist id="kisiler"></datalist>
+<script>
+"use strict";
+const SEMA={
+ "listeler": {
+  "tip": ["ÜR-GE", "Proses AR-GE", "Teknoloji AR-GE"],
+  "urun": ["Membran", "XPS", "Kauçuk Köpüğü", "Cam Yünü", "Diğer"],
+  "durum": ["Öneri", "Planlandı", "Devam Ediyor", "Beklemede", "Tamamlandı", "İptal"],
+  "oncelik": ["Yüksek", "Orta", "Düşük"],
+  "tesvikli": ["Teşvikli", "Teşviksiz"],
+  "tesvikProgram": ["TÜBİTAK 1501", "TÜBİTAK 1507", "TÜBİTAK 1832 Yeşil Dönüşüm", "TÜBİTAK 1505 Üniversite-Sanayi", "TÜBİTAK 1707 Sipariş Ar-Ge", "TÜBİTAK 1711 Yapay Zeka", "KOSGEB", "Ufuk Avrupa", "EUREKA / Eurostars", "Ticaret Bakanlığı", "Kalkınma Ajansı", "Diğer"],
+  "tesvikDurum": ["Hazırlanıyor", "Başvuruldu", "Sonuç bekleniyor", "Revize edilecek", "Onaylandı", "Yürütülüyor", "Reddedildi", "Tamamlandı"],
+  "tesvikIs": ["Başvuru", "Revizyon", "Sözleşme", "Dönem raporu", "Mali rapor", "İzleyici ziyareti", "Ödeme", "Sonuç raporu"],
+  "stratejik": ["Yeni ürün cirosu", "Ar-Ge kazancı", "İhracat / ürünü", "Ürün maliyeti (SMM)", "Yapay zeka", "Sürdürülebilirlik", "Kalite ve yangın sınıfı", "Diğer"],
+  "rol": ["Proje Yöneticisi", "Ar-Ge Uzmanı", "Laboratuvar", "Üretim", "Kalite", "Bakım", "Satın Alma", "Satış ve Pazarlama", "Finans", "Danışman / Üniversite", "Diğer"],
+  "yon": ["Artan", "Azalan"],
+  "kisit": ["Bütçe", "Zaman", "Kaynak / ekip", "Hat kapasitesi", "Hammadde", "Mevzuat / standart", "Teknik", "Müşteri", "Diğer"],
+  "onay": ["Bekliyor", "Devam", "Revizyon", "Durdur"],
+  "kalem": ["Personel", "Hammadde ve sarf", "Makine ve ekipman", "Test ve belgelendirme", "Üretim denemesi", "Danışmanlık / üniversite", "Yazılım", "Seyahat ve fuar", "Patent ve tescil", "Diğer"],
+  "riskKat": ["Teknik", "Takvim", "Bütçe", "Tedarik", "Kalite", "Yangın / İSG", "Çevre", "Mevzuat", "Pazar", "Kaynak / ekip"],
+  "riskDurum": ["Açık", "İzleniyor", "Gerçekleşti", "Kapandı"],
+  "p5": [1, 2, 3, 4, 5],
+  "aksDurum": ["Açık", "Devam Ediyor", "Beklemede", "Tamamlandı", "İptal"],
+  "etkiAlan": ["Maliyet", "Kalite", "Takvim", "Satış", "Müşteri", "Çevre", "İSG / yangın", "Verimlilik", "Teknik bilgi"],
+  "duzey": ["Yüksek", "Orta", "Düşük"],
+  "hat": ["Laboratuvar", "Pilot", "Üretim hattı", "Dış laboratuvar"],
+  "standart": ["EN 13707 (çatı membranı)", "EN 13969 (temel membranı)", "EN 13164 (XPS)", "EN 14304 (elastomerik köpük)", "EN 13162 (cam yünü)", "EN 14303 (tesisat mineral yünü)", "EN 13501-1 (yangın sınıfı)", "EN 12667 (ısı iletkenliği)", "EN ISO 354 / 11654 (ses yutma)", "EN ISO 10140 (ses yalıtımı)", "Şirket içi yöntem", "Diğer"],
+  "karar": ["Uygun", "Koşullu", "Uygun değil", "Bekleniyor"],
+  "belge": ["Test raporu", "Teknik föy", "CE / DoP", "Patent", "Teşvik belgesi", "Sözleşme", "Toplantı tutanağı", "Sunum", "Diğer"],
+  "fikirDurum": ["Yeni", "Değerlendiriliyor", "Projeye dönüştü", "Reddedildi"]
+ },
+ "tipKod": {"ÜR-GE": "UR", "Proses AR-GE": "PR", "Teknoloji AR-GE": "TK"},
+ "urunKod": {"Membran": "MEM", "XPS": "XPS", "Kauçuk Köpüğü": "KAU", "Cam Yünü": "CAM", "Diğer": "DGR"},
+ "sablon": {
+  "ÜR-GE": ["Fikir ve ön araştırma", "Fizibilite ve hedef özellikler", "Reçete ve laboratuvar çalışması", "Pilot / hat denemesi", "Test ve belgelendirme", "Seri üretime geçiş", "Ticarileşme ve kapanış"],
+  "Proses AR-GE": ["Problem tanımı ve mevcut durum ölçümü", "Kök neden analizi", "Çözüm tasarımı", "Hat denemesi", "Doğrulama", "Standartlaştırma ve kapanış"],
+  "Teknoloji AR-GE": ["İhtiyaç analizi", "Literatür ve teknoloji taraması", "Kavram kanıtı", "Prototip", "Pilot uygulama", "Devreye alma ve kapanış"]
+ },
+ "sayfalar": [
+  {"key": "projeler", "ad": "Projeler", "tablo": "tPrj", "cols": [
+   {"k": "kod", "h": "Proje Kodu", "t": "txt", "w": 17, "g": "kimlik", "ro": 1},
+   {"k": "ad", "h": "Proje Adı", "t": "txt", "w": 48, "g": "kimlik", "u": 1, "z": 1},
+   {"k": "tip", "h": "Proje Tipi", "t": "sel", "l": "tip", "w": 16, "g": "kimlik", "z": 1},
+   {"k": "urun", "h": "Ürün Grubu", "t": "sel", "l": "urun", "w": 16, "g": "kimlik", "z": 1},
+   {"k": "durum", "h": "Durum", "t": "sel", "l": "durum", "w": 15, "g": "kimlik", "z": 1},
+   {"k": "oncelik", "h": "Öncelik", "t": "sel", "l": "oncelik", "w": 10, "g": "kimlik"},
+   {"k": "yonetici", "h": "Proje Yöneticisi", "t": "txt", "w": 22, "g": "kimlik"},
+   {"k": "yoneticiEmail", "h": "Yönetici E-posta", "t": "txt", "w": 26, "g": "kimlik", "ro": 1},
+   {"k": "sponsor", "h": "Proje Sponsoru", "t": "txt", "w": 20, "g": "kimlik"},
+   {"k": "stratejik", "h": "Stratejik Hedef", "t": "sel", "l": "stratejik", "w": 22, "g": "kimlik"},
+   {"k": "basP", "h": "Planlanan Başlangıç", "t": "date", "w": 13, "g": "takvim"},
+   {"k": "bitP", "h": "Planlanan Bitiş", "t": "date", "w": 13, "g": "takvim"},
+   {"k": "basF", "h": "Fiili Başlangıç", "t": "date", "w": 13, "g": "takvim"},
+   {"k": "bitF", "h": "Fiili Bitiş", "t": "date", "w": 13, "g": "takvim"},
+   {"h": "Planlanan Bütçe (TL)", "t": "money", "w": 15, "f": "=SUMIFS(tBut[Planlanan (TL)],tBut[Proje Kodu],[@[Proje Kodu]])"},
+   {"h": "Fiili Bütçe (TL)", "t": "money", "w": 15, "f": "=SUMIFS(tBut[Fiili (TL)],tBut[Proje Kodu],[@[Proje Kodu]])"},
+   {"h": "Bütçe Farkı (TL)", "t": "money", "w": 15, "f": "=[@[Fiili Bütçe (TL)]]-[@[Planlanan Bütçe (TL)]]"},
+   {"h": "Gerçekleşen İlerleme", "t": "pct", "w": 13, "f": "=IF([@Durum]=\"Tamamlandı\",1,IFERROR(SUMPRODUCT((tAsm[Proje Kodu]=[@[Proje Kodu]])*tAsm[Ağırlık (gün)]*tAsm[Tamamlanma])/SUMIFS(tAsm[Ağırlık (gün)],tAsm[Proje Kodu],[@[Proje Kodu]]),0))"},
+   {"h": "Beklenen İlerleme", "t": "pct", "w": 13, "f": "=IFERROR(SUMPRODUCT((tAsm[Proje Kodu]=[@[Proje Kodu]])*tAsm[Ağırlık (gün)]*tAsm[Beklenen])/SUMIFS(tAsm[Ağırlık (gün)],tAsm[Proje Kodu],[@[Proje Kodu]]),0)"},
+   {"h": "Takvim Durumu", "t": "txt", "w": 14, "f": "=IF([@[Proje Kodu]]=\"\",\"\",IF(OR([@Durum]=\"Tamamlandı\",[@Durum]=\"İptal\"),[@Durum],IF([@[Planlanan Bitiş]]=\"\",\"Tarih yok\",IF([@[Planlanan Bitiş]]<TODAY(),\"Gecikti\",IF([@[Beklenen İlerleme]]-[@[Gerçekleşen İlerleme]]>0.1,\"Geride\",\"Planında\")))))"},
+   {"h": "Bütçe Durumu", "t": "txt", "w": 14, "f": "=IF([@[Planlanan Bütçe (TL)]]=0,IF([@[Fiili Bütçe (TL)]]>0,\"Plansız\",\"Bütçe yok\"),IF([@[Fiili Bütçe (TL)]]>[@[Planlanan Bütçe (TL)]],\"Aşıldı\",IF([@[Fiili Bütçe (TL)]]>0.9*[@[Planlanan Bütçe (TL)]],\"Sınırda\",\"Uygun\")))"},
+   {"k": "tesvikli", "h": "Teşvik Var mı", "t": "sel", "l": "tesvikli", "w": 13, "g": "tesvik", "z": 1},
+   {"k": "tesvikProgram", "h": "Teşvik Programı", "t": "sel", "l": "tesvikProgram", "w": 26, "g": "tesvik"},
+   {"k": "tesvikDurum", "h": "Teşvik Durumu", "t": "sel", "l": "tesvikDurum", "w": 18, "g": "tesvik"},
+   {"k": "tesvikNo", "h": "Teşvik Proje No", "t": "txt", "w": 16, "g": "tesvik"},
+   {"k": "tesvikBasvuru", "h": "Teşvik Başvuru Tarihi", "t": "date", "w": 13, "g": "tesvik"},
+   {"k": "tesvikOnay", "h": "Teşvik Onay Tarihi", "t": "date", "w": 13, "g": "tesvik"},
+   {"k": "tesvikBas", "h": "Destek Başlangıcı", "t": "date", "w": 13, "g": "tesvik"},
+   {"k": "tesvikBit", "h": "Destek Bitişi", "t": "date", "w": 13, "g": "tesvik"},
+   {"k": "tesvikButce", "h": "Desteklenen Bütçe (TL)", "t": "money", "w": 15, "g": "tesvik"},
+   {"k": "tesvikOran", "h": "Destek Oranı", "t": "pct", "w": 10, "g": "tesvik"},
+   {"k": "tesvikTutar", "h": "Destek Tutarı (TL)", "t": "money", "w": 15, "g": "tesvik"},
+   {"k": "tesvikOrtak", "h": "Proje Ortakları", "t": "txt", "w": 24, "g": "tesvik"},
+   {"k": "tesvikDetay", "h": "Teşvik Detayı", "t": "long", "w": 45, "g": "tesvik", "u": 1},
+   {"k": "amac", "h": "Amaç", "t": "long", "w": 45, "g": "amac", "u": 1},
+   {"k": "kapsam", "h": "Kapsam", "t": "long", "w": 45, "g": "amac", "u": 1},
+   {"k": "kapsamDisi", "h": "Kapsam Dışı", "t": "long", "w": 30, "g": "amac", "u": 1},
+   {"k": "thsBas", "h": "THS Başlangıç (1-9)", "t": "int", "w": 11, "g": "etki"},
+   {"k": "thsHedef", "h": "THS Hedef (1-9)", "t": "int", "w": 11, "g": "etki"},
+   {"k": "kazancP", "h": "Beklenen Yıllık Kazanç (TL)", "t": "money", "w": 16, "g": "etki"},
+   {"k": "kazancF", "h": "Gerçekleşen Kazanç (TL)", "t": "money", "w": 16, "g": "etki"},
+   {"k": "ciro", "h": "Beklenen Yeni Ürün Cirosu (TL)", "t": "money", "w": 16, "g": "etki"},
+   {"k": "co2", "h": "CO2e Azaltımı (ton/yıl)", "t": "num", "w": 13, "g": "etki"},
+   {"k": "geriDonusum", "h": "Geri Dönüştürülmüş İçerik", "t": "pct", "w": 13, "g": "etki"},
+   {"k": "fire", "h": "Fire / Atık Azaltımı (ton/yıl)", "t": "num", "w": 13, "g": "etki"},
+   {"k": "dersler", "h": "Öğrenilen Dersler", "t": "long", "w": 40, "g": "not", "u": 1},
+   {"k": "notlar", "h": "Notlar", "t": "long", "w": 45, "g": "not", "u": 1}
+  ]},
+  {"key": "asamalar", "ad": "Aşamalar", "tablo": "tAsm", "cols": [
+   {"k": "ad", "h": "Aşama", "t": "txt", "w": 38, "z": 1},
+   {"k": "sorumlu", "h": "Sorumlu", "t": "txt", "w": 20},
+   {"k": "basP", "h": "Planlanan Başlangıç", "t": "date", "w": 13},
+   {"k": "bitP", "h": "Planlanan Bitiş", "t": "date", "w": 13},
+   {"k": "basF", "h": "Fiili Başlangıç", "t": "date", "w": 13},
+   {"k": "bitF", "h": "Fiili Bitiş", "t": "date", "w": 13},
+   {"k": "yuzde", "h": "Tamamlanma", "t": "pct", "w": 13},
+   {"k": "cikti", "h": "Beklenen Çıktı", "t": "txt", "w": 34},
+   {"k": "onay", "h": "Geçiş Kararı", "t": "sel", "l": "onay", "w": 13},
+   {"h": "Ağırlık (gün)", "t": "int", "w": 10, "f": "=IF(AND(ISNUMBER([@[Planlanan Başlangıç]]),ISNUMBER([@[Planlanan Bitiş]])),MAX(1,[@[Planlanan Bitiş]]-[@[Planlanan Başlangıç]]+1),1)"},
+   {"h": "Beklenen", "t": "pct", "w": 10, "f": "=IF(AND(ISNUMBER([@[Planlanan Başlangıç]]),ISNUMBER([@[Planlanan Bitiş]])),MAX(0,MIN(1,(TODAY()-[@[Planlanan Başlangıç]]+1)/[@[Ağırlık (gün)]])),0)"},
+   {"h": "Gecikme (gün)", "t": "int", "w": 10, "f": "=IF(ISNUMBER([@[Planlanan Bitiş]]),IF([@Tamamlanma]>=1,IF(ISNUMBER([@[Fiili Bitiş]]),MAX(0,[@[Fiili Bitiş]]-[@[Planlanan Bitiş]]),0),MAX(0,TODAY()-[@[Planlanan Bitiş]])),0)"}
+  ]},
+  {"key": "butce", "ad": "Bütçe", "tablo": "tBut", "cols": [
+   {"k": "kalem", "h": "Gider Kalemi", "t": "sel", "l": "kalem", "w": 24, "z": 1},
+   {"k": "aciklama", "h": "Açıklama", "t": "txt", "w": 38},
+   {"k": "tarih", "h": "Tarih", "t": "date", "w": 13},
+   {"k": "plan", "h": "Planlanan (TL)", "t": "money", "w": 15},
+   {"k": "fiili", "h": "Fiili (TL)", "t": "money", "w": 15},
+   {"k": "belge", "h": "Fatura / Talep No", "t": "txt", "w": 18},
+   {"h": "Fark (TL)", "t": "money", "w": 15, "f": "=[@[Fiili (TL)]]-[@[Planlanan (TL)]]"}
+  ]},
+  {"key": "tesvikTakvim", "ad": "Teşvik Takvimi", "tablo": "tTes", "cols": [
+   {"k": "is", "h": "Teşvik İşlemi", "t": "sel", "l": "tesvikIs", "w": 18, "z": 1},
+   {"k": "donem", "h": "Dönem", "t": "txt", "w": 14},
+   {"k": "tarihP", "h": "Planlanan Tarih", "t": "date", "w": 13},
+   {"k": "tarihF", "h": "Gerçekleşen Tarih", "t": "date", "w": 13},
+   {"k": "tutarP", "h": "Beklenen Ödeme (TL)", "t": "money", "w": 15},
+   {"k": "tutarF", "h": "Alınan Ödeme (TL)", "t": "money", "w": 15},
+   {"k": "sorumlu", "h": "Sorumlu", "t": "txt", "w": 20},
+   {"k": "aciklama", "h": "Açıklama", "t": "txt", "w": 38}
+  ]},
+  {"key": "ekip", "ad": "Ekip", "tablo": "tEkp", "cols": [
+   {"k": "ad", "h": "Ad Soyad", "t": "txt", "w": 24, "z": 1},
+   {"k": "rol", "h": "Projedeki Rolü", "t": "sel", "l": "rol", "w": 22},
+   {"k": "birim", "h": "Birim / Kurum", "t": "txt", "w": 22},
+   {"k": "email", "h": "E-posta", "t": "txt", "w": 26},
+   {"k": "gunP", "h": "Planlanan Adam-Gün", "t": "num", "w": 12},
+   {"k": "gunF", "h": "Fiili Adam-Gün", "t": "num", "w": 12}
+  ]},
+  {"key": "hedefler", "ad": "Hedefler", "tablo": "tHed", "cols": [
+   {"k": "ad", "h": "Hedef", "t": "txt", "w": 42, "z": 1},
+   {"k": "birim", "h": "Birim", "t": "txt", "w": 12},
+   {"k": "yon", "h": "Yön", "t": "sel", "l": "yon", "w": 10},
+   {"k": "mevcut", "h": "Mevcut Değer", "t": "num", "w": 12},
+   {"k": "hedef", "h": "Hedef Değer", "t": "num", "w": 12},
+   {"k": "sonuc", "h": "Gerçekleşen Değer", "t": "num", "w": 13},
+   {"h": "Hedef Sonucu", "t": "txt", "w": 14, "f": "=IF(OR([@[Gerçekleşen Değer]]=\"\",[@[Hedef Değer]]=\"\"),\"Ölçülmedi\",IF([@Yön]=\"Azalan\",IF([@[Gerçekleşen Değer]]<=[@[Hedef Değer]],\"Ulaşıldı\",\"Ulaşılmadı\"),IF([@[Gerçekleşen Değer]]>=[@[Hedef Değer]],\"Ulaşıldı\",\"Ulaşılmadı\")))"}
+  ]},
+  {"key": "kisitlar", "ad": "Kısıtlar", "tablo": "tKis", "cols": [
+   {"k": "tur", "h": "Kısıt Türü", "t": "sel", "l": "kisit", "w": 20, "z": 1},
+   {"k": "aciklama", "h": "Kısıt Açıklaması", "t": "txt", "w": 50},
+   {"k": "yonetim", "h": "Nasıl Yönetilecek", "t": "txt", "w": 45}
+  ]},
+  {"key": "riskler", "ad": "Riskler", "tablo": "tRsk", "cols": [
+   {"k": "ad", "h": "Risk", "t": "txt", "w": 42, "z": 1},
+   {"k": "kategori", "h": "Risk Kategorisi", "t": "sel", "l": "riskKat", "w": 15},
+   {"k": "olasilik", "h": "Olasılık (1-5)", "t": "sel", "l": "p5", "w": 10},
+   {"k": "etki", "h": "Etki (1-5)", "t": "sel", "l": "p5", "w": 10},
+   {"h": "Risk Puanı", "t": "int", "w": 9, "f": "=[@[Olasılık (1-5)]]*[@[Etki (1-5)]]"},
+   {"h": "Risk Seviyesi", "t": "txt", "w": 12, "f": "=IF([@[Risk Puanı]]>=15,\"Yüksek\",IF([@[Risk Puanı]]>=8,\"Orta\",IF([@[Risk Puanı]]>0,\"Düşük\",\"Puansız\")))"},
+   {"k": "onlem", "h": "Önlem", "t": "txt", "w": 42},
+   {"k": "sorumlu", "h": "Sorumlu", "t": "txt", "w": 20},
+   {"k": "termin", "h": "Termin", "t": "date", "w": 13},
+   {"k": "durum", "h": "Risk Durumu", "t": "sel", "l": "riskDurum", "w": 13}
+  ]},
+  {"key": "aksiyonlar", "ad": "Aksiyonlar", "tablo": "tAks", "cols": [
+   {"k": "ad", "h": "Aksiyon", "t": "txt", "w": 48, "z": 1},
+   {"k": "sorumlu", "h": "Sorumlu", "t": "txt", "w": 24},
+   {"k": "termin", "h": "Termin", "t": "date", "w": 13},
+   {"k": "bitis", "h": "Tamamlanma Tarihi", "t": "date", "w": 13},
+   {"k": "durum", "h": "Aksiyon Durumu", "t": "sel", "l": "aksDurum", "w": 14},
+   {"h": "Termin Uyarısı", "t": "txt", "w": 13, "f": "=IF(OR([@[Aksiyon Durumu]]=\"Tamamlandı\",[@[Aksiyon Durumu]]=\"İptal\"),[@[Aksiyon Durumu]],IF([@Termin]=\"\",\"Tarih yok\",IF([@Termin]<TODAY(),\"Gecikti\",IF([@Termin]-TODAY()<=14,\"Yaklaşıyor\",\"Zamanında\"))))"},
+   {"k": "etkiAlan", "h": "Etki Alanı", "t": "sel", "l": "etkiAlan", "w": 14},
+   {"k": "etkiDuzey", "h": "Etki Düzeyi", "t": "sel", "l": "duzey", "w": 11},
+   {"k": "etki", "h": "Beklenen Etki", "t": "txt", "w": 36},
+   {"k": "etkiTL", "h": "Beklenen Etki (TL/yıl)", "t": "money", "w": 15},
+   {"k": "etkiSonuc", "h": "Gerçekleşen Etki", "t": "txt", "w": 32}
+  ]},
+  {"key": "denemeler", "ad": "Denemeler", "tablo": "tDen", "cols": [
+   {"k": "no", "h": "Deneme No", "t": "txt", "w": 14, "z": 1},
+   {"k": "tarih", "h": "Tarih", "t": "date", "w": 13},
+   {"k": "hat", "h": "Yer", "t": "sel", "l": "hat", "w": 16},
+   {"k": "degisken", "h": "Denenen Değişiklik", "t": "txt", "w": 36},
+   {"k": "ozellik", "h": "Ölçülen Özellik", "t": "txt", "w": 26},
+   {"k": "standart", "h": "Standart", "t": "sel", "l": "standart", "w": 28},
+   {"k": "birim", "h": "Birim", "t": "txt", "w": 10},
+   {"k": "hedef", "h": "Hedef", "t": "txt", "w": 12},
+   {"k": "sonuc", "h": "Sonuç", "t": "txt", "w": 12},
+   {"k": "karar", "h": "Karar", "t": "sel", "l": "karar", "w": 13}
+  ]},
+  {"key": "belgeler", "ad": "Belgeler", "tablo": "tBel", "cols": [
+   {"k": "tur", "h": "Belge Türü", "t": "sel", "l": "belge", "w": 18},
+   {"k": "ad", "h": "Belge Adı", "t": "txt", "w": 40, "z": 1},
+   {"k": "yol", "h": "Klasör Yolu / Bağlantı", "t": "link", "w": 60},
+   {"k": "tarih", "h": "Tarih", "t": "date", "w": 13}
+  ]},
+  {"key": "fikirler", "ad": "Fikir Havuzu", "tablo": "tFik", "genel": 1, "cols": [
+   {"k": "no", "h": "Fikir No", "t": "txt", "w": 10},
+   {"k": "ad", "h": "Fikir", "t": "txt", "w": 70, "z": 1},
+   {"k": "tip", "h": "Proje Tipi", "t": "sel", "l": "tip", "w": 16},
+   {"k": "urun", "h": "Ürün Grubu", "t": "sel", "l": "urun", "w": 16},
+   {"k": "sahip", "h": "Öneren", "t": "txt", "w": 20},
+   {"k": "pEtki", "h": "Ticari Etki (1-5)", "t": "sel", "l": "p5", "w": 11},
+   {"k": "pYap", "h": "Yapılabilirlik (1-5)", "t": "sel", "l": "p5", "w": 12},
+   {"k": "pCevre", "h": "Çevre Katkısı (1-5)", "t": "sel", "l": "p5", "w": 11},
+   {"h": "Puan (100)", "t": "int", "w": 9, "f": "=IF(COUNT([@[Ticari Etki (1-5)]],[@[Yapılabilirlik (1-5)]],[@[Çevre Katkısı (1-5)]])<3,\"\",ROUND(([@[Ticari Etki (1-5)]]*0.45+[@[Yapılabilirlik (1-5)]]*0.35+[@[Çevre Katkısı (1-5)]]*0.2)*20,0))"},
+   {"k": "durum", "h": "Fikir Durumu", "t": "sel", "l": "fikirDurum", "w": 18}
+  ]},
+  {"key": "yilHedef", "ad": "AR-GE Hedefleri", "tablo": "tYil", "genel": 1, "cols": [
+   {"k": "yil", "h": "Yıl", "t": "yil", "w": 8, "z": 1},
+   {"k": "ad", "h": "Bölüm Hedefi", "t": "txt", "w": 60, "z": 1},
+   {"k": "birim", "h": "Birim", "t": "txt", "w": 14},
+   {"k": "yon", "h": "Yön", "t": "sel", "l": "yon", "w": 10},
+   {"k": "hedef", "h": "Hedef Değer", "t": "num", "w": 12},
+   {"k": "sonuc", "h": "Gerçekleşen Değer", "t": "num", "w": 13},
+   {"h": "Hedef Sonucu", "t": "txt", "w": 14, "f": "=IF(OR([@[Gerçekleşen Değer]]=\"\",[@[Hedef Değer]]=\"\"),\"Ölçülmedi\",IF([@Yön]=\"Azalan\",IF([@[Gerçekleşen Değer]]<=[@[Hedef Değer]],\"Ulaşıldı\",\"Ulaşılmadı\"),IF([@[Gerçekleşen Değer]]>=[@[Hedef Değer]],\"Ulaşıldı\",\"Ulaşılmadı\")))"}
+  ]}
+ ]
+};
+const L=SEMA.listeler, SY={}; SEMA.sayfalar.forEach(s=>SY[s.key]=s);
+const ALT=SEMA.sayfalar.filter(s=>!s.genel&&s.key!=='projeler').map(s=>s.key);   // projeye bağlı listeler
+const GENEL=['aksiyonlar','fikirler','yilHedef'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const kopya=o=>JSON.parse(JSON.stringify(o));
+const kucuk=s=>String(s??'').toLocaleLowerCase('tr');
+const nf0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}), nf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:4});
+const tl=v=>nf0.format(v||0)+' TL';
+const tlk=v=>{v=v||0;return Math.abs(v)>=1e6?new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1}).format(v/1e6)+' milyon TL':tl(v)};
+const yz=v=>'%'+nf0.format(v||0);
+const pad=n=>String(n).padStart(2,'0');
+const bugun=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const gun=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/864e5};
+const isoG=g=>new Date(g*864e5).toISOString().slice(0,10);
+const trT=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.slice(8)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'';
+const topla=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
+
+/* ===== Durum ===== */
+let DB=null, ben=null, benHash=null, veriDir=null, taslak=null, sonKayitMesgul=false;
+let G={sayfa:'panel',proje:null,sek:'ozet',suz:{yil:'',tip:'',urun:'',durum:'',tesvikli:'',yon:'',ara:''},aks:'acik'};
+
+function norm(d){
+  d=d||{};
+  ['projeler','kullanicilar','log',...GENEL].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+  d.rev=d.rev||0;
+  const kim=(a,on)=>a.forEach((x,i)=>{if(!x.id)x.id=on+i});
+  kim(d.projeler,'p'); GENEL.forEach(k=>kim(d[k],k[0]));
+  d.projeler.forEach(p=>{ALT.forEach(k=>{if(!Array.isArray(p[k]))p[k]=[];kim(p[k],k[0])});if(!Array.isArray(p.gecmis))p.gecmis=[];if(!p.tesvikli)p.tesvikli='Teşviksiz'});
+  return d;
+}
+
+/* ===== Hesaplar (Excel formülleriyle aynı kurallar) ===== */
+const agirlik=a=>a.basP&&a.bitP?Math.max(1,gun(a.bitP)-gun(a.basP)+1):1;
+const beklenen=a=>a.basP&&a.bitP?Math.max(0,Math.min(1,(gun(bugun())-gun(a.basP)+1)/agirlik(a))):0;
+function gecikme(a){if(!a.bitP)return 0;if((+a.yuzde||0)>=100)return a.bitF?Math.max(0,gun(a.bitF)-gun(a.bitP)):0;return Math.max(0,gun(bugun())-gun(a.bitP))}
+function hesap(p){
+  const w=p.asamalar.reduce((s,a)=>s+agirlik(a),0);
+  const iler=p.durum==='Tamamlandı'?100:w?p.asamalar.reduce((s,a)=>s+agirlik(a)*(+a.yuzde||0),0)/w:0;
+  const bek=w?100*p.asamalar.reduce((s,a)=>s+agirlik(a)*beklenen(a),0)/w:0;
+  const plan=topla(p.butce,'plan'),fiili=topla(p.butce,'fiili');
+  let tak=['Tamamlandı','İptal'].includes(p.durum)?p.durum:!p.bitP?'Tarih yok':p.bitP<bugun()?'Gecikti':bek-iler>10?'Geride':'Planında';
+  let but=plan===0?(fiili>0?'Plansız':'Bütçe yok'):fiili>plan?'Aşıldı':fiili>.9*plan?'Sınırda':'Uygun';
+  return{iler,bek,plan,fiili,tak,but,risk:Math.max(0,...p.riskler.filter(r=>r.durum!=='Kapandı').map(skor))};
+}
+const skor=r=>(+r.olasilik||0)*(+r.etki||0);
+const seviye=n=>n>=15?'Yüksek':n>=8?'Orta':n>0?'Düşük':'Puansız';
+const bitti=d=>d==='Tamamlandı'||d==='İptal';
+function terminU(a){if(bitti(a.durum))return a.durum;if(!a.termin)return'Tarih yok';const f=gun(a.termin)-gun(bugun());return f<0?'Gecikti':f<=14?'Yaklaşıyor':'Zamanında'}
+function hedefS(h){const v=x=>x===undefined||x===null||x==='';if(v(h.sonuc)||v(h.hedef))return'Ölçülmedi';return(h.yon==='Azalan'?+h.sonuc<=+h.hedef:+h.sonuc>=+h.hedef)?'Ulaşıldı':'Ulaşılmadı'}
+const fikirP=f=>f.pEtki&&f.pYap&&f.pCevre?Math.round((f.pEtki*.45+f.pYap*.35+f.pCevre*.2)*20):'';
+const HES={
+  'Ağırlık (gün)':agirlik,'Beklenen':a=>beklenen(a)*100,'Gecikme (gün)':gecikme,'Fark (TL)':b=>(+b.fiili||0)-(+b.plan||0),
+  'Hedef Sonucu':hedefS,'Risk Puanı':skor,'Risk Seviyesi':r=>seviye(skor(r)),'Termin Uyarısı':terminU,'Puan (100)':fikirP,
+  'Planlanan Bütçe (TL)':p=>hesap(p).plan,'Fiili Bütçe (TL)':p=>hesap(p).fiili,'Bütçe Farkı (TL)':p=>{const h=hesap(p);return h.fiili-h.plan},
+  'Gerçekleşen İlerleme':p=>hesap(p).iler,'Beklenen İlerleme':p=>hesap(p).bek,'Takvim Durumu':p=>hesap(p).tak,'Bütçe Durumu':p=>hesap(p).but};
+const RENK={'Gecikti':'kotu','Aşıldı':'kotu','Ulaşılmadı':'kotu','Yüksek':'kotu','Reddedildi':'kotu','Uygun değil':'kotu','Durdur':'kotu','Gerçekleşti':'kotu','Plansız':'uyari',
+  'Geride':'uyari','Sınırda':'uyari','Yaklaşıyor':'uyari','Orta':'uyari','Beklemede':'uyari','Koşullu':'uyari','Revizyon':'uyari','Revize edilecek':'uyari','Sonuç bekleniyor':'uyari',
+  'Planında':'iyi','Uygun':'iyi','Zamanında':'iyi','Tamamlandı':'iyi','Ulaşıldı':'iyi','Onaylandı':'iyi','Yürütülüyor':'iyi','Devam':'iyi','Kapandı':'iyi','Düşük':'iyi'};
+const SIM={kotu:'▲',uyari:'●',iyi:'✓',gri:'○'};
+const et=s=>{if(!s)return'';const r=RENK[s]||'gri';return`<span class="et ${r}"><i aria-hidden="true">${SIM[r]}</i>${esc(s)}</span>`};
+const ETIKET=new Set(['Takvim Durumu','Bütçe Durumu','Geçiş Kararı','Hedef Sonucu','Risk Seviyesi','Risk Durumu','Aksiyon Durumu','Termin Uyarısı','Karar','Teşvik Durumu','Durum']);
+
+function goster(c,v){
+  if(ETIKET.has(c.h))return et(v);
+  if(v===undefined||v===null||v==='')return'';
+  switch(c.t){
+    case'date':return trT(v);
+    case'money':return nf0.format(v);
+    case'pct':return yz(v);
+    case'num':case'int':return typeof v==='number'?nf.format(v):esc(v);
+    case'link':{const u=baglanti(v);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v)}
+    default:return esc(v);
+  }
+}
+function baglanti(v){v=String(v).trim();if(/^https?:\/\//i.test(v))return v;if(/^\\\\/.test(v))return'file://'+v.slice(2).split('\\').map(encodeURIComponent).join('/');if(/^[a-z]:\\/i.test(v))return'file:///'+v[0]+':/'+v.slice(3).split('\\').map(encodeURIComponent).join('/');return''}
+const sagda=c=>['money','num','int','pct'].includes(c.t);
+
+/* ===== Girişler ===== */
+function giris(c,v,yol,kimlik){
+  const a=`data-yol="${esc(yol)}" data-t="${c.t}" ${kimlik?`id="${kimlik}"`:`aria-label="${esc(c.h)}"`}`;
+  v=v??'';
+  if(c.t==='sel'){const o=L[c.l].slice();if(v!==''&&!o.map(String).includes(String(v)))o.push(v);return`<select ${a}><option value=""></option>${o.map(x=>`<option ${String(x)===String(v)?'selected':''}>${esc(x)}</option>`).join('')}</select>`}
+  if(c.t==='date')return`<input type="date" ${a} value="${esc(v)}">`;
+  if(['money','num','int','pct','yil'].includes(c.t))return`<input type="number" step="any" ${c.t==='pct'?'min="0" max="100" placeholder="0-100"':''} ${a} value="${esc(v)}">`;
+  if(c.t==='long')return`<textarea ${a}>${esc(v)}</textarea>`;
+  const kisi=['sorumlu','yonetici','sponsor','sahip'].includes(c.k)||c.h==='Ad Soyad';
+  if(c.w>=34&&!kisi&&!kimlik)return`<textarea ${a}>${esc(v)}</textarea>`;
+  return`<input type="text" ${a} value="${esc(v)}" ${kisi?'list="kisiler"':''}>`;
+}
+function tablo(key,rows,duzen,ek){
+  const cols=SY[key].cols.filter(c=>duzen?c.k&&!c.ro:!(ek&&ek.gizle||[]).includes(c.h));
+  if(!duzen&&!rows.length)return`<p class="bos">Henüz kayıt yok.</p>`;
+  const bas=(ek&&ek.on?`<th>${ek.on.h}</th>`:'')+cols.map(c=>`<th class="${!duzen&&sagda(c)?'s':''}">${esc(c.h)}${c.t==='pct'&&duzen?' (%)':''}${duzen&&c.z?' *':''}</th>`).join('')+(duzen||ek&&ek.son?'<th></th>':'');
+  const gvd=rows.map((r,i)=>`<tr>${ek&&ek.on?`<td class="n">${ek.on.f(r)}</td>`:''}${cols.map(c=>duzen?`<td>${giris(c,r[c.k],key+'.'+i+'.'+c.k)}</td>`:`<td class="${sagda(c)?'s':c.t==='date'?'n':''}">${goster(c,c.k?r[c.k]:HES[c.h](r))}</td>`).join('')}${duzen?`<td><button class="btn kucuk sil" data-is="satirSil" data-a="${key}" data-b="${i}" title="Satırı sil">Sil</button></td>`:ek&&ek.son?`<td>${ek.son(r)}</td>`:''}</tr>`).join('');
+  return`<div class="kay"><table><thead><tr>${bas}</tr></thead><tbody>${gvd}</tbody>${!duzen&&ek&&ek.alt||''}</table></div>${duzen?`<p><button class="btn kucuk" data-is="satirEkle" data-a="${key}">+ Satır ekle</button></p>`:''}`;
+}
+function alanlar(p,g,duzen){
+  const cols=SY.projeler.cols.filter(c=>c.g===g);
+  return`<dl class="alan">${cols.map(c=>{
+    let ic; const kid='f_'+c.k;
+    if(duzen&&c.k==='yonetici')ic=yoneticiSec(p,kid);
+    else if(duzen&&!c.ro)ic=giris(c,p[c.k],c.k,kid);
+    else ic=goster(c,p[c.k])||'<span class="kaynak">Girilmedi</span>';
+    return duzen&&!c.ro?`<div class="${c.u?'u':''}"><label for="${kid}">${esc(c.h)}${c.t==='pct'?' (%)':''}${c.z?' *':''}</label>${ic}</div>`:`<div class="${c.u?'u':''}"><dt>${esc(c.h)}</dt><dd>${ic}</dd></div>`}).join('')}</dl>`;
+}
+function yoneticiSec(p,kid){
+  if(ben.rol!=='Yönetici')return`<input id="${kid}" value="${esc(p.yonetici)}" disabled>`;
+  const k=DB.kullanicilar.filter(u=>u.aktif);
+  const var_=k.some(u=>u.email===p.yoneticiEmail);
+  return`<select id="${kid}" data-yon="1"><option value="">${esc(!var_&&p.yonetici?p.yonetici+' (kullanıcı değil)':'Seçin')}</option>${k.map(u=>`<option value="${esc(u.email)}" ${u.email===p.yoneticiEmail?'selected':''}>${esc(u.ad)}</option>`).join('')}</select>`;
+}
+
+/* ===== Yetki ===== */
+const yonetici=()=>ben&&ben.rol==='Yönetici';
+const duzenler=p=>ben&&(yonetici()||(!!p.yoneticiEmail&&p.yoneticiEmail===ben.email));
+
+/* ===== Süzgeç ===== */
+function suzgec(kisa){
+  const s=G.suz, yil=[...new Set(DB.projeler.map(p=>String(p.kod||'').slice(0,4)))].filter(Boolean).sort().reverse();
+  const yon=[...new Set(DB.projeler.map(p=>p.yonetici).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const sel=(k,ad,o)=>`<select data-suz="${k}" aria-label="${ad}"><option value="">${ad}: Tümü</option>${o.map(x=>`<option ${s[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  return`<div class="suz">${sel('yil','Yıl',yil)}${sel('tip','Tip',L.tip)}${sel('urun','Ürün',L.urun)}${sel('durum','Durum',L.durum)}${sel('tesvikli','Teşvik',L.tesvikli)}${sel('yon','Yönetici',yon)}<input type="search" data-suz="ara" placeholder="Kod veya ad ara" aria-label="Kod veya ad ara" value="${esc(s.ara)}">${Object.values(s).some(Boolean)?'<button class="btn" data-is="suzTemizle">Temizle</button>':''}</div>`;
+}
+function suzulen(){const s=G.suz;return DB.projeler.filter(p=>(!s.yil||String(p.kod).startsWith(s.yil))&&(!s.tip||p.tip===s.tip)&&(!s.urun||p.urun===s.urun)&&(!s.durum||p.durum===s.durum)&&(!s.tesvikli||p.tesvikli===s.tesvikli)&&(!s.yon||p.yonetici===s.yon)&&(!s.ara||kucuk(p.kod+' '+p.ad+' '+(p.notlar||'')).includes(kucuk(s.ara)))).sort((a,b)=>String(b.kod).slice(0,4).localeCompare(String(a.kod).slice(0,4))||String(a.kod).slice(-3).localeCompare(String(b.kod).slice(-3)))}
+const pLink=p=>`<button class="btn kucuk" data-is="ac" data-a="${esc(p.id)}">${esc(p.kod)}</button>`;
+
+/* ===== Sayfalar ===== */
+const SAYFA={
+panel(){
+  const P=suzulen(),H=new Map(P.map(p=>[p,hesap(p)])),aktif=P.filter(p=>p.durum==='Devam Ediyor');
+  const dk=[];
+  P.filter(p=>!bitti(p.durum)).forEach(p=>{const h=H.get(p);
+    if(h.tak==='Gecikti')dk.push([0,p,'Proje bitiş tarihi geçti',trT(p.bitP)]);
+    if(h.but==='Aşıldı')dk.push([0,p,'Bütçe aşıldı',tl(h.fiili-h.plan)+' fazla']);
+    if(h.tak==='Geride')dk.push([1,p,'Proje planın gerisinde',`${yz(h.iler)} gerçekleşti, ${yz(h.bek)} bekleniyordu`]);
+    p.asamalar.filter(a=>(+a.yuzde||0)<100&&gecikme(a)>0).forEach(a=>dk.push([0,p,'Aşama gecikti: '+a.ad,gecikme(a)+' gün']));
+    p.aksiyonlar.forEach(a=>{const t=terminU(a);if(t==='Gecikti'||t==='Yaklaşıyor')dk.push([t==='Gecikti'?0:1,p,(t==='Gecikti'?'Aksiyon gecikti: ':'Aksiyon yaklaşıyor: ')+a.ad,trT(a.termin)])});
+    p.riskler.filter(r=>r.durum!=='Kapandı'&&skor(r)>=15).forEach(r=>dk.push([0,p,'Yüksek risk: '+r.ad,'Puan '+skor(r)]));
+    p.tesvikTakvim.filter(t=>!t.tarihF&&t.tarihP&&gun(t.tarihP)-gun(bugun())<=30).forEach(t=>dk.push([t.tarihP<bugun()?0:1,p,'Teşvik işlemi: '+t.is,trT(t.tarihP)]));
+  });
+  if(!Object.values(G.suz).some(Boolean))DB.aksiyonlar.forEach(a=>{const t=terminU(a);if(t==='Gecikti'||t==='Yaklaşıyor')dk.push([t==='Gecikti'?0:1,null,(t==='Gecikti'?'Aksiyon gecikti: ':'Aksiyon yaklaşıyor: ')+a.ad,trT(a.termin)])});
+  dk.sort((a,b)=>a[0]-b[0]);
+  const plan=P.reduce((s,p)=>s+H.get(p).plan,0),fiili=P.reduce((s,p)=>s+H.get(p).fiili,0);
+  const tes=P.filter(p=>p.tesvikli==='Teşvikli'),alinan=tes.reduce((s,p)=>s+topla(p.tesvikTakvim,'tutarF'),0);
+  const kazF=topla(P,'kazancF'),eks=P.filter(p=>!p.basP||!p.bitP||!p.yoneticiEmail&&!p.yonetici).length;
+  const mx=Math.max(1,...L.urun.map(u=>{const q=P.filter(p=>p.urun===u);return Math.max(q.reduce((s,p)=>s+H.get(p).plan,0),q.reduce((s,p)=>s+H.get(p).fiili,0))}));
+  const say=(b,s,is,a)=>`<${is?'button data-is="'+is+'" data-a="'+(a||'')+'"':'div'} class="sayi"><b>${b}</b><span>${s}</span></${is?'button':'div'}>`;
+  const yil=String(new Date().getFullYear()),yh=DB.yilHedef.filter(h=>String(h.yil)===(G.suz.yil||yil));
+  return`<div class="satir"><h2>Gösterge paneli</h2></div><p class="alt">Bütün projelerin takvim, bütçe, risk ve teşvik durumu.</p>${suzgec()}
+  ${DB.projeler.some(p=>p.ornek)?'<div class="not"><b>Listede bir örnek proje var.</b> 2026-UR-XPS-000 kodlu kayıttaki değerler gerçek değildir ve aşağıdaki toplamlara dahildir. Yönetici olarak giriş yapıp silebilirsiniz.</div>':''}
+  <div class="sayilar">${say(aktif.length,'devam eden proje','git','projeler')}${say(P.filter(p=>['Gecikti','Geride'].includes(H.get(p).tak)).length,'geciken veya geride kalan proje','git','takvim')}${say(tlk(plan),'planlanan bütçe','git','butce')}${say(tlk(fiili),plan?`fiili harcama (plana oranı ${yz(100*fiili/plan)})`:'fiili harcama','git','butce')}${say(tes.length+' / '+P.length,'teşvikli proje','git','tesvik')}${say(tlk(alinan),'alınan teşvik ödemesi','git','tesvik')}</div>
+  ${eks?`<div class="not">${eks} projede başlangıç, bitiş tarihi veya proje yöneticisi eksik. Bu bilgiler girilince takvim ve gecikme uyarıları çalışır.</div>`:''}
+  <div class="kart"><h3>Dikkat gerektirenler (${dk.length})</h3>${dk.length?`<div class="kay"><table><thead><tr><th>Proje</th><th>Konu</th><th>Ayrıntı</th></tr></thead><tbody>${dk.slice(0,12).map(d=>`<tr><td class="n">${d[1]?pLink(d[1]):'Genel'}</td><td><span class="et ${d[0]?'uyari':'kotu'}" style="white-space:normal"><i>${d[0]?SIM.uyari:SIM.kotu}</i>${esc(d[2])}</span></td><td class="n">${esc(d[3])}</td></tr>`).join('')}</tbody></table></div>${dk.length>12?`<p class="kaynak">${dk.length-12} kayıt daha var. Riskler ve Aksiyonlar sayfalarına bakın.</p>`:''}`:'<p class="bos">Geciken veya riskli bir konu yok.</p>'}</div>
+  <div class="izgara">
+   <div class="kart"><h3>Ürün grubuna göre bütçe</h3><p class="lej"><span><i style="background:var(--plan)"></i>Planlanan</span><span><i style="background:var(--yk)"></i>Fiili</span></p>
+   ${L.urun.map(u=>{const q=P.filter(p=>p.urun===u),a=q.reduce((s,p)=>s+H.get(p).plan,0),b=q.reduce((s,p)=>s+H.get(p).fiili,0);return`<div class="cb" title="${esc(u)}: planlanan ${tl(a)}, fiili ${tl(b)}"><span>${esc(u)}</span><div><div class="sr"><div class="cz" style="width:${70*a/mx}%;background:var(--plan)"></div>${tl(a)}</div><div class="sr" style="margin-top:2px"><div class="cz" style="width:${70*b/mx}%;background:var(--yk)"></div>${tl(b)}</div></div></div>`}).join('')}</div>
+   <div class="kart"><h3>Proje sayısı: tip ve ürün grubu</h3><div class="kay"><table><thead><tr><th>Ürün grubu</th>${L.tip.map(t=>`<th class="s">${t}</th>`).join('')}<th class="s">Toplam</th></tr></thead><tbody>${L.urun.map(u=>`<tr><td>${u}</td>${L.tip.map(t=>`<td class="s">${P.filter(p=>p.urun===u&&p.tip===t).length||'-'}</td>`).join('')}<td class="s"><b>${P.filter(p=>p.urun===u).length}</b></td></tr>`).join('')}</tbody></table></div>
+   <h3 style="margin-top:18px">Kazanç ve sürdürülebilirlik</h3><table><tbody><tr><td>Beklenen yıllık kazanç</td><td class="s">${tl(topla(P,'kazancP'))}</td></tr><tr><td>Gerçekleşen kazanç${fiili?' (AR-GE giderine oranı '+yz(100*kazF/fiili)+')':''}</td><td class="s">${tl(kazF)}</td></tr><tr><td>Beklenen CO2e azaltımı</td><td class="s">${nf0.format(topla(P,'co2'))} ton/yıl</td></tr><tr><td>Beklenen fire / atık azaltımı</td><td class="s">${nf0.format(topla(P,'fire'))} ton/yıl</td></tr></tbody></table></div>
+  </div>
+  <div class="kart" style="margin-top:16px"><div class="satir"><h3>AR-GE bölüm hedefleri (${G.suz.yil||yil})</h3><div class="bosluk"></div>${yonetici()?'<button class="btn kucuk" data-is="listeDuzenle" data-a="yilHedef">Hedefleri düzenle</button>':''}</div>${tablo('yilHedef',yh,false,{gizle:['Yıl']})}</div>`;
+},
+projeler(){
+  const P=suzulen();
+  return`<div class="satir"><h2>Projeler</h2><div class="bosluk"></div>${ben?'<button class="btn ana" data-is="yeniProje">+ Yeni proje</button>':''}</div><p class="alt">${P.length} proje listeleniyor. Ayrıntı için satıra tıklayın.</p>${suzgec()}
+  <div class="kart kay" style="padding:0"><table><thead><tr><th>Kod</th><th>Proje</th><th>Tip</th><th>Ürün</th><th>Yönetici</th><th>Bitiş</th><th>İlerleme</th><th>Takvim</th><th class="s">Bütçe (fiili / plan)</th><th>Teşvik</th></tr></thead><tbody>${P.map(p=>{const h=hesap(p);return`<tr class="tik" data-is="ac" data-a="${esc(p.id)}"><td class="n"><button class="btn kucuk">${esc(p.kod)}</button></td><td style="min-width:260px"><b>${esc(p.ad)}</b><br><span class="kaynak">${esc(p.durum)}</span></td><td>${esc(p.tip)}</td><td>${esc(p.urun)}</td><td>${esc(p.yonetici)||'-'}</td><td class="n">${trT(p.bitP)||'-'}</td><td><div class="cub" title="Gerçekleşen ${yz(h.iler)}, beklenen ${yz(h.bek)}"><i style="width:${h.iler}%"></i>${h.bek?`<u style="left:${h.bek}%"></u>`:''}</div>${yz(h.iler)}</td><td>${et(h.tak)}</td><td class="s">${nf0.format(h.fiili)} / ${nf0.format(h.plan)}<br>${et(h.but)}</td><td>${p.tesvikli==='Teşvikli'?`<span class="rozet">Teşvikli</span><br><span class="kaynak">${esc(p.tesvikDurum)}</span>`:'Teşviksiz'}</td></tr>`}).join('')||'<tr><td colspan="10">Bu süzgece uyan proje yok.</td></tr>'}</tbody></table></div>`;
+},
+takvim(){
+  const P=suzulen().filter(p=>p.durum!=='İptal'),V=P.filter(p=>p.basP&&p.bitP),Y=P.filter(p=>!(p.basP&&p.bitP));
+  return`<h2>Takvim</h2><p class="alt">Planlanan ve fiili süreler aynı çizelgede.</p>${suzgec()}<div class="kart">${gantt(V.map(p=>({ad:`<button data-is="ac" data-a="${esc(p.id)}"><b>${esc(p.kod)}</b><br>${esc(p.ad)}</button>`,...p,yuzde:hesap(p).iler,son:et(hesap(p).tak)})))}</div>
+  ${Y.length?`<div class="kart"><h3>Tarihi girilmemiş projeler (${Y.length})</h3><div class="satir">${Y.map(p=>`<span title="${esc(p.ad)}">${pLink(p)}</span>`).join('')}</div></div>`:''}`;
+},
+butce(){
+  const P=suzulen(),H=P.map(hesap),pl=H.reduce((s,h)=>s+h.plan,0),fi=H.reduce((s,h)=>s+h.fiili,0),tum=P.flatMap(p=>p.butce);
+  return`<h2>Bütçe</h2><p class="alt">Planlanan ve fiili harcama. Harcama kayıtları proje içindeki Bütçe sekmesinden girilir.</p>${suzgec()}
+  <div class="kart"><h3>Projelere göre</h3><div class="kay"><table><thead><tr><th>Kod</th><th>Proje</th><th class="s">Planlanan (TL)</th><th class="s">Fiili (TL)</th><th class="s">Kalan (TL)</th><th class="s">Kullanım</th><th>Durum</th></tr></thead><tbody>${P.map((p,i)=>({p,h:H[i]})).filter(x=>x.h.plan||x.h.fiili).map(({p,h})=>`<tr><td>${pLink(p)}</td><td>${esc(p.ad)}</td><td class="s">${nf0.format(h.plan)}</td><td class="s">${nf0.format(h.fiili)}</td><td class="s">${nf0.format(h.plan-h.fiili)}</td><td class="s">${h.plan?yz(100*h.fiili/h.plan):'-'}</td><td>${et(h.but)}</td></tr>`).join('')||'<tr><td colspan="7">Bütçe girilmiş proje yok.</td></tr>'}</tbody><tfoot><tr><td colspan="2">Toplam</td><td class="s">${nf0.format(pl)}</td><td class="s">${nf0.format(fi)}</td><td class="s">${nf0.format(pl-fi)}</td><td class="s">${pl?yz(100*fi/pl):'-'}</td><td></td></tr></tfoot></table></div></div>
+  <div class="kart"><h3>Gider kalemlerine göre</h3><div class="kay"><table><thead><tr><th>Gider kalemi</th><th class="s">Planlanan (TL)</th><th class="s">Fiili (TL)</th><th class="s">Fark (TL)</th></tr></thead><tbody>${L.kalem.map(k=>{const q=tum.filter(b=>b.kalem===k),a=topla(q,'plan'),b=topla(q,'fiili');return a||b?`<tr><td>${esc(k)}</td><td class="s">${nf0.format(a)}</td><td class="s">${nf0.format(b)}</td><td class="s">${nf0.format(b-a)}</td></tr>`:''}).join('')||'<tr><td colspan="4">Kayıt yok.</td></tr>'}</tbody></table></div></div>`;
+},
+tesvik(){
+  const P=suzulen(),T=P.filter(p=>p.tesvikli==='Teşvikli'),on=T.filter(p=>['Onaylandı','Yürütülüyor','Tamamlandı'].includes(p.tesvikDurum)),tk=T.flatMap(p=>p.tesvikTakvim.map(t=>({...t,p}))).sort((a,b)=>(a.tarihP||'9').localeCompare(b.tarihP||'9'));
+  return`<h2>Teşvikler</h2><p class="alt">Teşvikli ve teşviksiz projeler, başvuru durumları ve ödemeler.</p>${suzgec()}
+  <div class="sayilar"><div class="sayi"><b>${T.length}</b><span>teşvikli proje</span></div><div class="sayi"><b>${P.length-T.length}</b><span>teşviksiz proje</span></div><div class="sayi"><b>${tlk(topla(on,'tesvikTutar'))}</b><span>onaylanan destek tutarı</span></div><div class="sayi"><b>${tlk(topla(T.filter(p=>!on.includes(p)&&p.tesvikDurum!=='Reddedildi'),'tesvikTutar'))}</b><span>başvurudaki destek tutarı</span></div><div class="sayi"><b>${tlk(topla(tk,'tutarF'))}</b><span>alınan ödeme</span></div></div>
+  <div class="kart"><h3>Teşvikli projeler</h3><div class="kay"><table><thead><tr><th>Kod</th><th>Proje</th><th>Program</th><th>Durum</th><th>Teşvik no</th><th>Başvuru</th><th>Onay</th><th class="s">Oran</th><th class="s">Destek (TL)</th><th>Detay</th></tr></thead><tbody>${T.map(p=>`<tr><td>${pLink(p)}</td><td style="min-width:220px">${esc(p.ad)}</td><td>${esc(p.tesvikProgram)}</td><td>${et(p.tesvikDurum)}</td><td>${esc(p.tesvikNo)}</td><td class="n">${trT(p.tesvikBasvuru)}</td><td class="n">${trT(p.tesvikOnay)}</td><td class="s">${p.tesvikOran?yz(p.tesvikOran):''}</td><td class="s">${p.tesvikTutar?nf0.format(p.tesvikTutar):''}</td><td style="min-width:200px">${esc(p.tesvikDetay)}</td></tr>`).join('')||'<tr><td colspan="10">Teşvikli proje yok.</td></tr>'}</tbody></table></div></div>
+  <div class="kart"><h3>Teşvik takvimi</h3>${tablo('tesvikTakvim',tk,false,{on:{h:'Proje',f:r=>pLink(r.p)}})}</div>`;
+},
+riskler(){
+  const R=suzulen().flatMap(p=>p.riskler.map(r=>({...r,p}))),A=R.filter(r=>r.durum!=='Kapandı').sort((a,b)=>skor(b)-skor(a));
+  let m='<div class="e"></div><div class="e"></div>'+[1,2,3,4,5].map(i=>`<div class="e">${i}</div>`).join('');
+  for(let o=5;o>=1;o--){m+=`<div class="e"></div><div class="e">${o}</div>`;for(let e=1;e<=5;e++){const q=A.filter(r=>+r.olasilik===o&&+r.etki===e),n=o*e;m+=`<div class="h ${n>=15?'y':n>=8?'o':'d'}" title="Olasılık ${o}, etki ${e}, puan ${n}${q.length?': '+esc(q.map(r=>r.ad).join('; ')):''}">${q.length||''}</div>`}}
+  return`<h2>Riskler</h2><p class="alt">Puan, olasılık ile etkinin çarpımıdır. 15 ve üzeri yüksek, 8-14 orta, 1-7 düşük.</p>${suzgec()}
+  <div class="kart"><h3>Risk matrisi (açık riskler)</h3><p class="kaynak">Satırlar olasılık, sütunlar etki. Kutudaki sayı risk adedidir.</p><div class="mat">${m}</div><p class="lej" style="margin-top:12px"><span><i style="background:#eceae4"></i>Düşük</span><span><i style="background:#ffe0a0"></i>Orta</span><span><i style="background:#f0a59e"></i>Yüksek</span></p></div>
+  <div class="kart"><h3>Açık riskler (${A.length})</h3>${tablo('riskler',A,false,{on:{h:'Proje',f:r=>pLink(r.p)}})}</div>`;
+},
+aksiyonlar(){
+  const g=!Object.values(G.suz).some(Boolean)?DB.aksiyonlar.map(a=>({...a,p:null})):[];
+  let A=suzulen().flatMap(p=>p.aksiyonlar.map(a=>({...a,p}))).concat(g);
+  const sec={acik:a=>!bitti(a.durum),gecik:a=>terminU(a)==='Gecikti',tum:()=>true};
+  const n=k=>A.filter(sec[k]).length, B=A.filter(sec[G.aks]).sort((a,b)=>(a.termin||'9').localeCompare(b.termin||'9'));
+  return`<div class="satir"><h2>Aksiyonlar</h2><div class="bosluk"></div>${ben?'<button class="btn ana" data-is="listeDuzenle" data-a="aksiyonlar">Genel aksiyonları düzenle</button>':''}</div><p class="alt">Proje aksiyonları proje içinden, bir projeye bağlı olmayan toplantı aksiyonları buradan girilir.</p>${suzgec()}
+  <div class="sek">${[['acik','Açık'],['gecik','Geciken'],['tum','Tümü']].map(x=>`<button class="${G.aks===x[0]?'on':''}" data-is="aksSec" data-a="${x[0]}">${x[1]} <small>${n(x[0])}</small></button>`).join('')}</div><div class="kart">${tablo('aksiyonlar',B,false,{on:{h:'Proje',f:r=>r.p?pLink(r.p):'Genel'}})}</div>`;
+},
+fikirler(){
+  const F=DB.fikirler.slice().sort((a,b)=>(fikirP(b)||0)-(fikirP(a)||0));
+  return`<div class="satir"><h2>Fikir havuzu</h2><div class="bosluk"></div>${ben?'<button class="btn ana" data-is="listeDuzenle" data-a="fikirler">Fikirleri düzenle</button>':''}</div><p class="alt">Puan: ticari etki %45, yapılabilirlik %35, çevre katkısı %20. Seçilen fikir tek tıkla projeye dönüşür.</p><div class="kart">${tablo('fikirler',F,false,{gizle:['Fikir No'],son:ben?f=>f.durum!=='Projeye dönüştü'?`<button class="btn kucuk" data-is="fikirProje" data-a="${esc(f.id)}">Projeye dönüştür</button>`:'':null})}</div>`;
+},
+yonetim(){
+  if(!yonetici())return'<p>Bu sayfa yalnızca yöneticilere açıktır.</p>';
+  return`<h2>Yönetim</h2><p class="alt">Kullanıcılar, Excel aktarımı ve değişiklik geçmişi.</p>
+  <div class="kart"><div class="satir"><h3>Yetkili kullanıcılar</h3><div class="bosluk"></div><button class="btn ana" data-is="kulYeni">+ Kullanıcı ekle</button></div><div class="kay"><table><thead><tr><th>Ad soyad</th><th>E-posta</th><th>Yetki</th><th>Durum</th><th></th></tr></thead><tbody>${DB.kullanicilar.map(u=>`<tr><td>${esc(u.ad)}</td><td>${esc(u.email)}</td><td>${esc(u.rol)}</td><td>${u.aktif?'Aktif':'Kapalı'}</td><td class="s"><button class="btn kucuk" data-is="kulSifre" data-a="${esc(u.email)}">Şifre ver</button> ${u.email!==ben.email?`<button class="btn kucuk" data-is="kulRol" data-a="${esc(u.email)}">${u.rol==='Yönetici'?'Proje yöneticisi yap':'Yönetici yap'}</button> <button class="btn kucuk" data-is="kulAktif" data-a="${esc(u.email)}">${u.aktif?'Kapat':'Aç'}</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="kaynak">Yönetici her şeyi değiştirebilir. Proje Yöneticisi yeni proje açar, kendi projelerini değiştirir ve siler; genel aksiyonları ve fikirleri de girebilir.</p></div>
+  <div class="kart"><h3>Excel dosyasından al</h3><p>Excel sürümünde veya bu programdan alınan Excel dosyasında yapılan değişiklikleri buraya aktarır. Aynı kodlu projeler güncellenir, yeni kodlar eklenir. Excel’de olmayan projeler silinmez.</p><input type="file" id="xlsAl" accept=".xlsx" aria-label="Excel dosyası seç"></div>
+  <div class="kart"><h3>Son değişiklikler</h3>${DB.log.length?`<div class="kay"><table><thead><tr><th>Zaman</th><th>Kişi</th><th>İşlem</th></tr></thead><tbody>${DB.log.slice(0,60).map(l=>`<tr><td class="n">${esc(l.t)}</td><td>${esc(l.kim)}</td><td>${esc(l.ne)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="bos">Henüz değişiklik yok.</p>'}</div>`;
+},
+yardim(){return`<div class="kart yar" style="max-width:900px"><h2>Kullanım kılavuzu</h2>
+  <h3>Görüntülemek</h3><p>Klasöre erişen herkes dosyayı çift tıklayıp açar. Giriş gerekmez. Sayfa, başka birinin kaydettiği değişikliği bir dakika içinde kendiliğinden gösterir.</p>
+  <h3>Ortak klasöre kurmak</h3><ol><li>“ODE ARGE Proje Yönetimi” klasörünün tamamını ortak sürücüye kopyalayın. HTML dosyası ile <b>veri</b> klasörü yan yana kalmalıdır.</li><li>İlk açılışta “İlk kurulum” düğmesiyle yönetici e-postasını ve şifresini tanımlayın.</li><li>Yönetim sayfasından proje yöneticilerini e-posta ve şifreyle ekleyin.</li><li>Bilgi işlemden <b>veri</b> klasörü için şu izni isteyin: herkes okuyabilsin, yalnızca proje yöneticileri yazabilsin.</li></ol>
+  <h3>Değiştirmek</h3><ol><li>Microsoft Edge veya Chrome kullanın ve “Giriş yap” düğmesine basın.</li><li>İlk kayıtta program klasörü sorar. Programın bulunduğu ortak klasörü seçip izin verin. Tarayıcı bunu hatırlar.</li><li>Projeyi açıp “Düzenle” deyin. Bütün sekmeleri doldurabilirsiniz. Bitince “Kaydet”e basın.</li></ol><p>İki kişi aynı anda farklı satırları değiştirirse ikisi de korunur. Aynı alan değiştirildiyse son kaydeden geçerli olur.</p>
+  <h3>Proje kodu</h3><p>Kod kendiliğinden verilir. Örnek: <b>2026-UR-MEM-001</b> = yıl, tip, ürün grubu, o yılın sıra numarası.<br>Tipler: UR ÜR-GE, PR Proses AR-GE, TK Teknoloji AR-GE. Ürünler: MEM Membran, XPS (Isıpan), KAU Kauçuk Köpüğü (R-Flex), CAM Cam Yünü (Starflex), DGR Diğer.</p>
+  <h3>Durumlar nasıl hesaplanır?</h3><ul><li><b>İlerleme:</b> aşama yüzdelerinin süreye göre ağırlıklı ortalamasıdır.</li><li><b>Geride:</b> gerçekleşen ilerleme, bugün beklenenden 10 puandan fazla düşüktür.</li><li><b>Gecikti:</b> planlanan bitiş tarihi geçmiştir.</li><li><b>Bütçe sınırda:</b> bütçenin %90’ından fazlası harcanmıştır.</li><li><b>THS:</b> teknoloji hazırlık seviyesidir (1 temel fikir, 9 sahada kanıtlanmış).</li></ul>
+  <h3>Gizlilik</h3><p>Buraya yazılan her şeyi klasöre erişen herkes okuyabilir. Reçete oranlarını yazmayın; deneme numarası veya kontrollü belgenin yolunu verin.</p><p>Şifre, program içinden değişiklik yapılmasını önler. <b>veri</b> klasöründeki dosyayı doğrudan değiştirmeyi ancak klasör izni önler.</p>
+  <h3>Yedek</h3><p>Her günün ilk kaydından önce eski veri <b>veri\\yedek</b> klasörüne alınır. Geri dönmek için o dosyayı <b>veri</b> klasörüne arge_veri.js adıyla kopyalayın.</p></div>`}
+};
+
+/* ===== Gantt ===== */
+function gantt(R){
+  if(!R.length)return'<p class="bos">Çizelge için planlanan başlangıç ve bitiş tarihlerini girin.</p>';
+  const b=bugun(),fb=r=>r.bitF||((+r.yuzde||0)>=100||r.basF>b?r.basF:b);
+  let d0=Math.min(...R.flatMap(r=>[r.basP,r.basF].filter(Boolean).map(gun))),d1=Math.max(...R.flatMap(r=>[r.bitP,r.bitF].filter(Boolean).map(gun)));
+  let y=+isoG(d0).slice(0,4),m=+isoG(d0).slice(5,7)-1; d0=Date.UTC(y,m,1)/864e5; const e=isoG(d1); d1=Date.UTC(+e.slice(0,4),+e.slice(5,7),1)/864e5;
+  const W=d1-d0,x=g=>100*(g-d0)/W,ay=[]; const top_=Math.round(W/30.4),adim=top_>36?6:top_>18?3:1;
+  for(let t=d0,i=0;t<d1;i++){const n=Date.UTC(y,m+i+1,1)/864e5;if(i%adim===0)ay.push([t,Math.min(d1,Date.UTC(y,m+i+adim,1)/864e5),new Date(t*864e5).toLocaleDateString('tr-TR',{month:'short',year:'2-digit',timeZone:'UTC'})]);t=n}
+  const bg=gun(b),cz=bg>=d0&&bg<=d1?`<span class="bg" style="left:${x(bg)}%" title="Bugün"></span>`:'';
+  const cizgi=ay.map(a=>`<span class="ay" style="left:${x(a[0])}%"></span>`).join('');
+  const bar=(k,a,c,t)=>a&&c?`<i class="${k}" style="left:${x(gun(a))}%;width:${Math.max(.3,100*(gun(c)-gun(a)+1)/W)}%" title="${t}: ${trT(a)} - ${trT(c)}"></i>`:'';
+  return`<p class="lej"><span><i style="background:var(--plan)"></i>Planlanan</span><span><i style="background:var(--yk)"></i>Fiili</span><span><i style="background:var(--kotu);width:2px;height:13px"></i>Bugün</span></p><div class="kay"><div class="gantt"><div class="gs gb"><div class="ad"></div><div class="gz">${ay.map(a=>`<span class="ay" style="left:${x(a[0])}%;width:${x(a[1])-x(a[0])}%">${a[2]}</span>`).join('')}</div><div></div></div>${R.map(r=>`<div class="gs"><div class="ad">${r.ad}</div><div class="gz">${cizgi}${bar('p',r.basP,r.bitP,'Planlanan')}${bar('f',r.basF,r.basF&&fb(r),'Fiili')}${cz}</div><div style="padding-left:10px">${r.son||''}</div></div>`).join('')}</div></div>`;
+}
+
+/* ===== Proje ayrıntısı ===== */
+const SEK=[['ozet','Özet'],['hedef','Hedef ve kısıtlar'],['takvim','Aşamalar ve takvim'],['butce','Bütçe'],['tesvik','Teşvik'],['ekip','Ekip'],['risk','Riskler'],['aks','Aksiyon planı'],['den','Denemeler'],['bel','Belgeler ve notlar']];
+function sekme(k,p,d){
+  const K=(b,ic)=>`<section class="kart"><h3>${b}</h3>${ic}</section>`,h=hesap(p);
+  switch(k){
+    case'ozet':return K('Proje bilgileri',alanlar(p,'kimlik',d))+K('Amaç ve kapsam',alanlar(p,'amac',d))+K('Beklenen etki',alanlar(p,'etki',d));
+    case'hedef':return K('Hedefler',tablo('hedefler',p.hedefler,d))+K('Kısıtlar',tablo('kisitlar',p.kisitlar,d));
+    case'takvim':return K('Proje takvimi',alanlar(p,'takvim',d))+K('Aşamalar',(d&&!p.asamalar.length?`<p><button class="btn" data-is="sablon">${esc(p.tip||'')} aşama şablonunu ekle</button></p>`:'')+tablo('asamalar',p.asamalar,d))+(d?'':K('Çizelge',gantt(p.asamalar.filter(a=>a.basP&&a.bitP).map(a=>({...a,ad:esc(a.ad),son:yz(a.yuzde)})))));
+    case'butce':return(d?'':`<div class="sayilar"><div class="sayi"><b>${tlk(h.plan)}</b><span>planlanan</span></div><div class="sayi"><b>${tlk(h.fiili)}</b><span>fiili</span></div><div class="sayi"><b>${tlk(h.plan-h.fiili)}</b><span>kalan</span></div><div class="sayi"><b>${h.plan?yz(100*h.fiili/h.plan):'-'}</b><span>kullanım</span>${et(h.but)}</div></div>`)+K('Bütçe kalemleri',tablo('butce',p.butce,d));
+    case'tesvik':return K('Teşvik bilgileri',alanlar(p,'tesvik',d))+K('Teşvik takvimi ve ödemeler',tablo('tesvikTakvim',p.tesvikTakvim,d));
+    case'ekip':return K('Proje ekibi',tablo('ekip',p.ekip,d));
+    case'risk':return K('Proje riskleri',tablo('riskler',p.riskler,d));
+    case'aks':return K('Aksiyon planı ve etkileri',tablo('aksiyonlar',p.aksiyonlar,d));
+    case'den':return K('Deneme ve test kayıtları',tablo('denemeler',p.denemeler,d));
+    case'bel':return K('Belgeler',tablo('belgeler',p.belgeler,d))+K('Notlar',alanlar(p,'not',d))+(d?'':K('Proje geçmişi',p.gecmis.length?`<table><tbody>${p.gecmis.slice(0,30).map(l=>`<tr><td class="n">${esc(l.t)}</td><td>${esc(l.kim)}</td><td>${esc(l.ne)}</td></tr>`).join('')}</tbody></table>`:'<p class="bos">Henüz değişiklik yok.</p>'));
+  }
+}
+function detay(){
+  const d=taslak&&taslak.tur==='proje',p=d?taslak.veri:DB.projeler.find(x=>x.id===G.proje);
+  if(!p){G.proje=null;return SAYFA.projeler()}
+  const h=hesap(p),n={hedef:p.hedefler.length+p.kisitlar.length,takvim:p.asamalar.length,butce:p.butce.length,ekip:p.ekip.length,risk:p.riskler.length,aks:p.aksiyonlar.length,den:p.denemeler.length,bel:p.belgeler.length};
+  return`<div class="satir eko"><button class="btn kucuk" data-is="git" data-a="projeler">‹ Projeler</button><div class="bosluk"></div>${d?'':`<button class="btn" data-is="yazdir">Yazdır / PDF</button>${duzenler(p)?`<button class="btn sil" data-is="projeSil">Sil</button><button class="btn ana" data-is="duzenle">Düzenle</button>`:''}`}</div>
+  <h2 style="margin-top:12px">${esc(p.ad)}</h2><div class="satir"><span class="rozet">${esc(p.kod)}</span><span>${esc(p.tip)}</span><span>${esc(p.urun)}</span><span>${et(p.durum)}</span><span>Takvim: ${et(h.tak)}</span><span>Bütçe: ${et(h.but)}</span><span>${p.tesvikli==='Teşvikli'?'<span class="rozet">Teşvikli</span>':'Teşviksiz'}</span><span>İlerleme: <b>${yz(h.iler)}</b>${h.bek?` (beklenen ${yz(h.bek)})`:''}</span></div>
+  ${G.yaz?SEK.map(s=>sekme(s[0],p,false)).join(''):`<div class="sek">${SEK.map(s=>`<button class="${G.sek===s[0]?'on':''}" data-is="sek" data-a="${s[0]}">${s[1]}${n[s[0]]?` <small>${n[s[0]]}</small>`:''}</button>`).join('')}</div>${sekme(G.sek,p,d)}`}`;
+}
+function listeSayfa(){
+  const k=taslak.key,b={aksiyonlar:'Genel aksiyonlar',fikirler:'Fikir havuzu',yilHedef:'AR-GE bölüm hedefleri'}[k];
+  return`<h2>${b}: düzenleme</h2><p class="alt">Satırları doldurup aşağıdaki Kaydet düğmesine basın.</p><div class="kart">${tablo(k,taslak.veri[k],true)}</div>`;
+}
+
+/* ===== Çizim ===== */
+const NAV=[['panel','Gösterge paneli'],['projeler','Projeler'],['takvim','Takvim'],['butce','Bütçe'],['tesvik','Teşvikler'],['riskler','Riskler'],['aksiyonlar','Aksiyonlar'],['fikirler','Fikir havuzu'],['yonetim','Yönetim'],['yardim','Yardım']];
+function ciz(){
+  if(!DB){$('#ana').innerHTML=`<div class="kart" style="max-width:720px"><h2>Veri dosyası bulunamadı</h2><p>Bu HTML dosyası, yanındaki <b>veri</b> klasörüyle birlikte çalışır. Dosyayı e-posta ekinden veya tek başına kopyalanmış halinden değil, ortak klasörden açın.</p><button class="btn ana" onclick="location.reload()">Yeniden dene</button></div>`;return}
+  $('#nav').innerHTML=NAV.filter(n=>n[0]!=='yonetim'||yonetici()).map(n=>`<button class="${G.sayfa===n[0]?'on':''}" data-is="git" data-a="${n[0]}">${n[1]}</button>`).join('');
+  $('#sag').innerHTML=`<button class="btn" data-is="excelVer">Excel’e aktar</button>${ben?`<span class="kim"><b>${esc(ben.ad)}</b><br>${esc(ben.rol)}</span><button class="btn" data-is="sifrem">Şifrem</button><button class="btn" data-is="cikis">Çıkış</button>`:DB.kullanicilar.length?'<button class="btn ana" data-is="girisAc">Giriş yap</button>':'<button class="btn ana" data-is="kurulum">İlk kurulum</button>'}`;
+  $('#ana').innerHTML=taslak&&taslak.tur==='liste'?listeSayfa():G.sayfa==='projeler'&&G.proje?detay():SAYFA[G.sayfa]();
+  if(WEB)$('#ana').insertAdjacentHTML('afterbegin','<div class="not eko"><b>Tanıtım sürümü.</b> Burada yaptığınız değişiklikler yalnızca bu tarayıcıda kalır, başkaları görmez. Ekipçe kullanmak için <a href="ODE_ARGE_Proje_Yonetimi.zip" download>programı indirin</a> ve ortak klasöre çıkarın. <button class="btn kucuk" data-is="webSifirla">Denemeleri sıfırla</button></div>');
+  $('#cubuk').innerHTML=taslak?`<div class="sabit"><span>${taslak.tur==='proje'?esc(taslak.veri.kod)+' düzenleniyor. Sekmeler arasında geçebilirsiniz.':'Liste düzenleniyor.'}</span><button class="btn" data-is="vazgec">Vazgeç</button><button class="btn ana" data-is="kaydet">Kaydet</button></div>`:'';
+  const ks=new Set(DB.kullanicilar.map(u=>u.ad));DB.projeler.forEach(p=>{[p.yonetici,...p.ekip.map(e=>e.ad),...p.aksiyonlar.map(a=>a.sorumlu)].forEach(a=>a&&ks.add(a))});DB.aksiyonlar.forEach(a=>(a.sorumlu||'').split('/').forEach(s=>s.trim()&&ks.add(s.trim())));
+  $('#kisiler').innerHTML=[...ks].map(k=>`<option value="${esc(k)}">`).join('');
+}
+let bT;function bilgi(m,kotu){const b=$('#bilgi');b.textContent=m;b.className=kotu?'kotu':'';b.style.display='block';clearTimeout(bT);bT=setTimeout(()=>b.style.display='none',kotu?9000:4000)}
+function pencere(html,gonder){const d=$('#dlg');d.innerHTML=html;const f=d.querySelector('form');if(f)f.onsubmit=async e=>{e.preventDefault();const h=f.querySelector('.hata'),b=f.querySelector('[type=submit]');if(h)h.textContent='';b.disabled=true;try{if(await gonder(Object.fromEntries(new FormData(f)),f)!==false)d.close()}catch(x){if(h&&h.isConnected&&d.open)h.textContent=x.message;else bilgi(x.message,true)}finally{b.disabled=false}};if(!d.open)d.showModal();return d}
+const kapatB='<button type="button" class="btn" data-is="dlgKapat">Vazgeç</button>';
+const sor=(b,m,ok)=>new Promise(r=>{const d=pencere(`<form><h3>${esc(b)}</h3><p>${esc(m)}</p><div class="satir"><div class="bosluk"></div>${kapatB}<button type="submit" class="btn ana">${esc(ok)}</button></div></form>`,()=>{r(true)});d.addEventListener('close',()=>r(false),{once:true})});
+
+/* ===== Dosya katmanı ===== */
+const FSA=()=>'showDirectoryPicker'in window;
+const WEB=/^https?:/.test(location.protocol),WK='odeArgeTanitim';   // web adresinden acilirsa tanitim kipi: kayit yalnizca tarayicida kalir
+const coz=t=>norm(JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,'')));
+const metin=d=>'window.ARGE_VERI = '+JSON.stringify(d,null,1)+';\n';
+function idb(mod,fn){return new Promise((r,x)=>{const o=indexedDB.open('odeArge',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>x(o.error);o.onsuccess=()=>{try{const t=o.result.transaction('k',mod),q=fn(t.objectStore('k'));t.oncomplete=()=>{r(q.result);o.result.close()};t.onerror=()=>x(t.error)}catch(e){o.result.close();x(e)}}})}
+const anahtar=()=>location.pathname;
+async function dosyaVar(d){try{return await d.getFileHandle('arge_veri.js')}catch{return null}}
+async function bagla(){
+  if(veriDir&&await veriDir.queryPermission({mode:'readwrite'})==='granted')return veriDir;
+  try{const k=await idb('readonly',s=>s.get(anahtar()));if(k&&(await k.queryPermission({mode:'readwrite'})==='granted'||await k.requestPermission({mode:'readwrite'})==='granted'))if(await dosyaVar(k))return veriDir=k}catch(e){}
+  if(!await sor('Ortak klasörü seçin','Kaydedebilmek için programın bulunduğu klasörü bir kez seçmeniz gerekiyor. Açılan pencerede “ODE ARGE Proje Yönetimi” klasörünü seçip izin verin.','Klasörü seç'))throw new Error('Klasör seçilmedi, kayıt yapılmadı.');
+  let d;try{d=await showDirectoryPicker({mode:'readwrite',id:'odearge'})}catch(e){throw new Error('Klasör seçilmedi, kayıt yapılmadı.')}
+  let v=d;if(!await dosyaVar(v)){try{v=await d.getDirectoryHandle('veri')}catch{v=null}if(!v||!await dosyaVar(v))throw new Error('Seçilen klasörde veri dosyası yok. HTML dosyasının bulunduğu klasörü seçin.')}
+  const o=await oku(v);if(o.db.kurulumId!==DB.kurulumId)throw new Error('Seçilen klasör, açık olan programın klasörü değil. Doğru klasörü seçin.');
+  try{await idb('readwrite',s=>s.put(v,anahtar()))}catch(e){}
+  return veriDir=v;
+}
+async function oku(d){const h=await d.getFileHandle('arge_veri.js'),t=await(await h.getFile()).text();return{db:coz(t),t,h}}
+async function yaz(h,t){const w=await h.createWritable();await w.write(t);await w.close()}
+const simdi=()=>trT(bugun())+' '+pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+/* Her kayıt en güncel dosya üzerine uygulanır; başkasının kaydı ezilmez. */
+async function kaydet(fn,ne,kurulum){
+  if(sonKayitMesgul)throw new Error('Önceki kayıt sürüyor.');sonKayitMesgul=true;
+  try{
+    let son,eski=null,h=null,d=null;
+    if(WEB)son=kopya(DB);else if(FSA()){d=await bagla();const o=await oku(d);son=o.db;eski=o.t;h=o.h}else son=kopya(DB);
+    if(kurulum){if(son.kullanicilar.length)throw new Error('Kurulum daha önce yapılmış. Sayfayı yenileyip giriş yapın.')}
+    else{const u=son.kullanicilar.find(x=>x.email===ben.email&&x.aktif);if(!u||u.hash!==benHash)throw new Error('Hesabınız kapatılmış veya şifreniz değişmiş. Yeniden giriş yapın.');ben=u}
+    const r=await fn(son),kim=ben?ben.ad:son.kullanicilar[0].ad,m=typeof ne==='function'?ne():ne;
+    son.rev++;son.imza=uid();son.log.unshift({t:simdi(),kim,ne:m});son.log.length=Math.min(son.log.length,500);
+    const t=metin(son);
+    if(WEB){try{localStorage.setItem(WK,t)}catch(e){throw new Error('Tarayıcı kayda izin vermedi: '+e.message)}bilgi('Yalnızca bu tarayıcıya kaydedildi.')}
+    else if(FSA()){
+      try{const y=await d.getDirectoryHandle('yedek',{create:true}),ad='arge_veri_'+bugun()+'.js';let v=true;try{await y.getFileHandle(ad)}catch{v=false}if(!v)await yaz(await y.getFileHandle(ad,{create:true}),eski)}catch(e){bilgi('Yedek alınamadı: '+e.message,true)}
+      try{await yaz(h,t)}catch(e){throw new Error('Dosyaya yazılamadı. Klasöre yazma izniniz olmayabilir. ('+e.message+')')}
+      if((await oku(d)).db.imza!==son.imza)throw new Error('Aynı anda başka biri kaydetti. Lütfen tekrar kaydedin.');
+      bilgi('Kaydedildi.');
+    }else{indir('arge_veri.js',new Blob([t],{type:'text/javascript'}));bilgi('Bu tarayıcı klasöre yazamıyor. İnen arge_veri.js dosyasını ortak klasördeki veri klasörüne kopyalayın veya Edge / Chrome kullanın.',true)}
+    DB=son;return r;
+  }finally{sonKayitMesgul=false}
+}
+const ayni=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function satirBir(temel,benim,son){
+  const T=new Map(temel.map(x=>[x.id,x])),B=new Map(benim.map(x=>[x.id,x])),S=new Set(son.map(x=>x.id)),o=[];
+  son.forEach(s=>{const b=B.get(s.id),t=T.get(s.id);if(!b){if(!t)o.push(s);return}o.push(t?alanBir(t,b,s):b)});
+  benim.forEach(b=>{if(!S.has(b.id)&&(!T.has(b.id)||!ayni(T.get(b.id),b)))o.push(b)});
+  return o;
+}
+function alanBir(t,b,s){const o={...s};new Set([...Object.keys(t),...Object.keys(b)]).forEach(k=>{if(k==='gecmis')return;const A=b[k];if(Array.isArray(A)&&(ALT.includes(k)))o[k]=satirBir(t[k]||[],A,s[k]||[]);else if(!ayni(t[k],A)){if(A===undefined)delete o[k];else o[k]=A}});return o}
+
+function veriYukle(){if(WEB){try{const t=localStorage.getItem(WK);if(t)return Promise.resolve(coz(t))}catch(e){}}return new Promise(r=>{const s=document.createElement('script');s.charset='utf-8';s.src='veri/arge_veri.js?t='+Date.now();s.onload=()=>{s.remove();r(window.ARGE_VERI||null)};s.onerror=()=>{s.remove();r(null)};document.head.append(s)})}
+setInterval(async()=>{if(!DB||taslak||sonKayitMesgul||$('#dlg').open||document.hidden)return;const v=await veriYukle();if(!v||taslak||sonKayitMesgul||$('#dlg').open||document.activeElement.matches('input,select'))return;if((v.rev||0)>DB.rev){DB=norm(v);if(ben){const u=DB.kullanicilar.find(x=>x.email===ben.email&&x.aktif);if(!u||u.hash!==benHash)ben=null;else ben=u}ciz()}},60000);
+
+/* ===== Şifre ===== */
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function ozet(sifre,tuz,tur){if(!window.crypto||!crypto.subtle)throw new Error('Bu tarayıcıda şifreli giriş çalışmıyor. Güncel Edge veya Chrome kullanın.');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(sifre.normalize('NFC')),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:ub64(tuz),iterations:tur},k,256))}
+async function sifreYap(s){if(s.length<10||!/\p{L}/u.test(s)||!/\d/.test(s))throw new Error('Şifre en az 10 karakter olmalı; harf ve rakam içermeli.');const tuz=b64(crypto.getRandomValues(new Uint8Array(16)));return{tuz,tur:600000,hash:await ozet(s,tuz,600000)}}
+const ep=s=>String(s||'').trim().toLowerCase();
+function epK(s){s=ep(s);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))throw new Error('Geçerli bir e-posta adresi yazın.');return s}
+const iki=f=>{if(f.s1!==f.s2)throw new Error('İki şifre aynı değil.');return f.s1};
+const sf=`<div><label for="s1">Şifre</label><input id="s1" name="s1" type="password" autocomplete="new-password" required></div><div><label for="s2">Şifre (tekrar)</label><input id="s2" name="s2" type="password" autocomplete="new-password" required></div>`;
+const son_=(t)=>`<p class="hata" role="alert"></p><div class="satir"><div class="bosluk"></div>${kapatB}<button type="submit" class="btn ana">${t}</button></div>`;
+
+/* ===== Yeni proje ===== */
+function kodUret(db,yil,tip,urun){const n=Math.max(0,...db.projeler.filter(p=>String(p.kod).startsWith(yil+'-')).map(p=>+String(p.kod).slice(-3)||0))+1;return`${yil}-${SEMA.tipKod[tip]}-${SEMA.urunKod[urun]}-${String(n).padStart(3,'0')}`}
+function sablonAsama(tip,b,s){const A=SEMA.sablon[tip]||[],w=b&&s?gun(s)-gun(b)+1:0;return A.map((ad,i)=>({id:uid()+i,ad,yuzde:0,onay:'Bekliyor',...(w>=A.length?{basP:isoG(gun(b)+Math.floor(w*i/A.length)),bitP:isoG(gun(b)+Math.floor(w*(i+1)/A.length)-1)}:{})}))}
+function yeniProje(f0){
+  f0=f0||{};const o=(k,v)=>L[k].map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''),y=new Date().getFullYear();
+  const d=pencere(`<form><h3>Yeni proje</h3><div class="f2"><div class="u"><label for="n1">Proje adı *</label><input id="n1" name="ad" required value="${esc(f0.ad)}"></div><div><label for="n2">Proje tipi *</label><select id="n2" name="tip">${o('tip',f0.tip)}</select></div><div><label for="n3">Ürün grubu *</label><select id="n3" name="urun">${o('urun',f0.urun)}</select></div><div><label for="n4">Proje yılı *</label><input id="n4" name="yil" type="number" min="2020" max="2099" value="${y}" required></div><div><label for="n5">Durum</label><select id="n5" name="durum">${o('durum','Planlandı')}</select></div><div><label for="n6">Planlanan başlangıç</label><input id="n6" name="basP" type="date"></div><div><label for="n7">Planlanan bitiş</label><input id="n7" name="bitP" type="date"></div><div><label for="n8">Teşvik</label><select id="n8" name="tesvikli">${o('tesvikli','Teşviksiz')}</select></div><div><label for="n9">Teşvik programı</label><select id="n9" name="tesvikProgram"><option></option>${o('tesvikProgram')}</select></div><label class="u"><input type="checkbox" name="sab" checked> Proje tipine uygun aşamaları ekle</label></div><p>Verilecek kod: <b id="kodOn"></b></p>${son_('Projeyi oluştur')}</form>`,async f=>{
+    if(f.basP&&f.bitP&&f.bitP<f.basP)throw new Error('Bitiş tarihi başlangıçtan önce olamaz.');
+    let p;await kaydet(db=>{p={id:uid(),kod:kodUret(db,f.yil,f.tip,f.urun),ad:f.ad.trim(),tip:f.tip,urun:f.urun,durum:f.durum,basP:f.basP,bitP:f.bitP,tesvikli:f.tesvikli,tesvikProgram:f.tesvikli==='Teşvikli'?f.tesvikProgram:'',yonetici:ben.ad,yoneticiEmail:ben.email,gecmis:[{t:simdi(),kim:ben.ad,ne:'Proje oluşturuldu'}]};ALT.forEach(k=>p[k]=[]);if(f.sab)p.asamalar=sablonAsama(f.tip,f.basP,f.bitP);db.projeler.push(p);const x=f0.id&&db.fikirler.find(q=>q.id===f0.id);if(x)x.durum='Projeye dönüştü'},()=>p.kod+' oluşturuldu');
+    G.sayfa='projeler';G.proje=p.id;G.sek='ozet';taslakAc(p);ciz();
+  });
+  const fr=d.querySelector('form'),g=()=>{const f=Object.fromEntries(new FormData(fr));$('#kodOn').textContent=kodUret(DB,f.yil,f.tip,f.urun)};fr.addEventListener('input',g);g();
+}
+const taslakAc=p=>taslak={tur:'proje',id:p.id,veri:kopya(p),temel:kopya(p)};
+const degisti=()=>taslak&&!ayni(taslak.veri,taslak.temel);
+function dogrula(key,rows){const z=SY[key].cols.filter(c=>c.z&&c.k);rows.forEach((r,i)=>z.forEach(c=>{if(r[c.k]===undefined||r[c.k]==='')throw new Error(`${SY[key].ad}, ${i+1}. satır: “${c.h}” boş bırakılamaz.`)}));rows.forEach((r,i)=>{[['basP','bitP'],['basF','bitF']].forEach(([a,b])=>{if(r[a]&&r[b]&&r[b]<r[a])throw new Error(`${SY[key].ad}, ${i+1}. satır: bitiş tarihi başlangıçtan önce.`)})})}
+function bosAt(key,rows){return rows.filter(r=>SY[key].cols.some(c=>c.k&&r[c.k]!==undefined&&r[c.k]!==''))}
+
+/* ===== İşlemler ===== */
+const IS={
+  git(a){G.sayfa=a;G.proje=null;scrollTo(0,0);ciz()},
+  ac(a){G.sayfa='projeler';G.proje=a;G.sek='ozet';scrollTo(0,0);ciz()},
+  sek(a){G.sek=a;ciz()}, aksSec(a){G.aks=a;ciz()},
+  suzTemizle(){Object.keys(G.suz).forEach(k=>G.suz[k]='');ciz()},
+  dlgKapat(){$('#dlg').close()},
+  yazdir(){G.yaz=true;ciz();const t=document.title;document.title=DB.projeler.find(p=>p.id===G.proje).kod+' proje kartı';print();document.title=t;G.yaz=false;ciz()},
+  duzenle(){taslakAc(DB.projeler.find(p=>p.id===G.proje));ciz()},
+  listeDuzenle(k){taslak={tur:'liste',key:k,veri:{[k]:kopya(DB[k])},temel:{[k]:kopya(DB[k])}};ciz();scrollTo(0,0)},
+  async vazgec(){if(degisti()&&!await sor('Değişiklikler silinsin mi?','Kaydetmediğiniz değişiklikler kaybolacak.','Kaydetmeden çık'))return;taslak=null;ciz()},
+  satirEkle(k){const y={id:uid()};({asamalar:()=>{y.yuzde=0;y.onay='Bekliyor'},riskler:()=>y.durum='Açık',aksiyonlar:()=>y.durum='Açık',fikirler:()=>{y.durum='Yeni';y.sahip=ben.ad},hedefler:()=>y.yon='Artan',yilHedef:()=>{y.yil=new Date().getFullYear();y.yon='Artan'}}[k]||(()=>{}))();taslak.veri[k].push(y);ciz();const q=document.querySelectorAll(`[data-yol^="${k}.${taslak.veri[k].length-1}."]`)[0];q&&q.focus()},
+  satirSil(k,i){taslak.veri[k].splice(+i,1);ciz()},
+  sablon(){taslak.veri.asamalar=sablonAsama(taslak.veri.tip,taslak.veri.basP,taslak.veri.bitP);ciz()},
+  async kaydet(){
+    const t=taslak;
+    if(t.tur==='proje'){const v=t.veri;ALT.forEach(k=>{v[k]=bosAt(k,v[k]);dogrula(k,v[k])});dogrula('projeler',[v]);
+      await kaydet(db=>{const i=db.projeler.findIndex(p=>p.id===t.id);if(i<0)throw new Error('Bu proje başka biri tarafından silinmiş.');if(!duzenler(db.projeler[i]))throw new Error('Bu projeyi değiştirme yetkiniz yok.');const n=alanBir(t.temel,v,db.projeler[i]);const deg=Object.keys(n).filter(k=>k!=='gecmis'&&!ayni(n[k],db.projeler[i][k])).map(k=>SY[k]?SY[k].ad:(SY.projeler.cols.find(c=>c.k===k)||{}).h).filter(Boolean);n.gecmis.unshift({t:simdi(),kim:ben.ad,ne:'Değişen: '+(deg.join(', ')||'yok')});n.gecmis.length=Math.min(100,n.gecmis.length);db.projeler[i]=n},v.kod+' güncellendi')}
+    else{const k=t.key;t.veri[k]=bosAt(k,t.veri[k]);dogrula(k,t.veri[k]);await kaydet(db=>{if(k==='yilHedef'&&!yonetici())throw new Error('Yetkiniz yok.');db[k]=satirBir(t.temel[k],t.veri[k],db[k])},SY[k].ad+' güncellendi')}
+    taslak=null;ciz();
+  },
+  async projeSil(){const p=DB.projeler.find(x=>x.id===G.proje);if(!await sor('Proje silinsin mi?',`${p.kod} ${p.ad} ve bütün aşama, bütçe, risk, aksiyon kayıtları silinecek.`,'Projeyi sil'))return;await kaydet(db=>{const q=db.projeler.find(x=>x.id===p.id);if(q&&!duzenler(q))throw new Error('Bu projeyi silme yetkiniz yok.');db.projeler=db.projeler.filter(x=>x.id!==p.id)},p.kod+' silindi');G.proje=null;ciz()},
+  yeniProje(){yeniProje()}, fikirProje(a){yeniProje(DB.fikirler.find(f=>f.id===a))},
+  girisAc(){pencere(`<form><h3>Giriş yap</h3><p>Yalnızca ekleme ve değiştirme için gerekir.</p><div class="f2"><div class="u"><label for="g1">E-posta</label><input id="g1" name="email" type="email" autocomplete="username" required></div><div class="u"><label for="g2">Şifre</label><input id="g2" name="s" type="password" autocomplete="current-password" required></div></div>${son_('Giriş yap')}<p class="kaynak">Şifrenizi unuttuysanız yöneticiniz yeni şifre verebilir.</p></form>`,async f=>{const v=await veriYukle();if(v&&(v.rev||0)>=DB.rev)DB=norm(v);const u=DB.kullanicilar.find(x=>x.email===ep(f.email)&&x.aktif);if(!u||await ozet(f.s,u.tuz,u.tur)!==u.hash)throw new Error('E-posta veya şifre yanlış.');ben=u;benHash=u.hash;ciz();bilgi('Hoş geldiniz, '+u.ad+'.')})},
+  async cikis(){if(degisti()&&!await sor('Çıkış yapılsın mı?','Kaydetmediğiniz değişiklikler kaybolacak.','Çıkış yap'))return;ben=null;benHash=null;taslak=null;if(G.sayfa==='yonetim')G.sayfa='panel';ciz()},
+  kurulum(){pencere(`<form><h3>İlk kurulum</h3><p>İlk yöneticiyi tanımlayın. Yönetici, proje yöneticilerini ekler ve bütün projeleri değiştirebilir.</p><div class="f2"><div><label for="k1">Ad soyad</label><input id="k1" name="ad" required></div><div><label for="k2">E-posta</label><input id="k2" name="email" type="email" required></div>${sf}</div>${son_('Kurulumu tamamla')}</form>`,async f=>{const u={ad:f.ad.trim(),email:epK(f.email),rol:'Yönetici',aktif:true,...await sifreYap(iki(f))};await kaydet(db=>{db.kullanicilar.push(u)},'İlk kurulum yapıldı',true);ben=DB.kullanicilar[0];benHash=ben.hash;G.sayfa='yonetim';ciz()})},
+  kulYeni(){pencere(`<form><h3>Kullanıcı ekle</h3><div class="f2"><div><label for="k1">Ad soyad</label><input id="k1" name="ad" required></div><div><label for="k2">E-posta</label><input id="k2" name="email" type="email" required></div><div class="u"><label for="k3">Yetki</label><select id="k3" name="rol"><option>Proje Yöneticisi</option><option>Yönetici</option></select></div>${sf}</div>${son_('Kullanıcıyı ekle')}</form>`,async f=>{const u={ad:f.ad.trim(),email:epK(f.email),rol:f.rol,aktif:true,...await sifreYap(iki(f))};await kul(db=>{if(db.kullanicilar.some(x=>x.email===u.email))throw new Error('Bu e-posta zaten kayıtlı.');db.kullanicilar.push(u)},'Kullanıcı eklendi: '+u.ad)})},
+  kulSifre(e){pencere(`<form><h3>Yeni şifre ver</h3><p>${esc(e)}</p><div class="f2">${sf}</div>${son_('Şifreyi kaydet')}</form>`,async f=>{const s=await sifreYap(iki(f));await kul(db=>{Object.assign(db.kullanicilar.find(x=>x.email===e),s)},'Şifre yenilendi: '+e);if(e===ben.email){benHash=s.hash}})},
+  sifrem(){pencere(`<form><h3>Şifremi değiştir</h3><div class="f2"><div class="u"><label for="s0">Mevcut şifre</label><input id="s0" name="s0" type="password" autocomplete="current-password" required></div>${sf}</div>${son_('Şifreyi değiştir')}</form>`,async f=>{if(await ozet(f.s0,ben.tuz,ben.tur)!==ben.hash)throw new Error('Mevcut şifre yanlış.');const s=await sifreYap(iki(f));await kaydet(db=>{Object.assign(db.kullanicilar.find(x=>x.email===ben.email),s)},'Şifresini değiştirdi');benHash=s.hash;ben=DB.kullanicilar.find(x=>x.email===ben.email)})},
+  kulRol(e){return kul(db=>{const u=db.kullanicilar.find(x=>x.email===e);u.rol=u.rol==='Yönetici'?'Proje Yöneticisi':'Yönetici'},'Yetki değişti: '+e)},
+  kulAktif(e){return kul(db=>{const u=db.kullanicilar.find(x=>x.email===e);u.aktif=!u.aktif},'Hesap durumu değişti: '+e)},
+  excelVer(){excelVer()},
+  async webSifirla(){if(!await sor('Denemeler silinsin mi?','Bu tarayıcıda yaptığınız bütün denemeler silinecek.','Sıfırla'))return;localStorage.removeItem(WK);taslak=null;location.reload()}
+};
+async function kul(fn,ne){await kaydet(db=>{if(!yonetici())throw new Error('Yetkiniz yok.');return fn(db)},ne);ciz()}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-is]');if(!b)return;const f=b.dataset.is;
+  if(taslak&&['git','ac','girisAc','listeDuzenle'].includes(f)){if(degisti()&&!await sor('Sayfadan çıkılsın mı?','Kaydetmediğiniz değişiklikler kaybolacak.','Kaydetmeden çık'))return;taslak=null}
+  try{b.disabled=true;await IS[f](b.dataset.a,b.dataset.b)}catch(x){bilgi(x.message,true)}finally{b.disabled=false}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.yol&&taslak){const y=t.dataset.yol.split('.');let o=taslak.veri;while(y.length>1)o=o[y.shift()];let v=t.value;if(['money','num','int','pct','yil'].includes(t.dataset.t)||t.closest('td,div')&&/\.(olasilik|etki|pEtki|pYap|pCevre)$/.test(t.dataset.yol)&&t.dataset.t==='sel')v=v===''?'':+v;if(v==='')delete o[y[0]];else o[y[0]]=v}
+  if(t.dataset.yon&&taslak){const u=DB.kullanicilar.find(x=>x.email===t.value);if(u){taslak.veri.yonetici=u.ad;taslak.veri.yoneticiEmail=u.email}}
+  if(t.dataset.suz){G.suz[t.dataset.suz]=t.value;if(t.dataset.suz==='ara'){const p=t.selectionStart;ciz();const n=$('[data-suz=ara]');n.focus();n.setSelectionRange(p,p)}else ciz()}});
+document.addEventListener('change',async e=>{if(e.target.id==='xlsAl'&&e.target.files[0]){try{await excelAl(e.target.files[0])}catch(x){bilgi(x.message,true)}e.target.value=''}});
+addEventListener('beforeunload',e=>{if(degisti())e.preventDefault()});
+
+/* ===== Excel (kütüphanesiz) ===== */
+function indir(ad,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipYap(F){const en=new TextEncoder(),P=[],C=[];let off=0;F.forEach(f=>{const n=en.encode(f[0]),d=en.encode(f[1]),c=crc32(d),l=new DataView(new ArrayBuffer(30)),h=new DataView(new ArrayBuffer(46));l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,0x21,true);l.setUint32(14,c,true);l.setUint32(18,d.length,true);l.setUint32(22,d.length,true);l.setUint16(26,n.length,true);P.push(l.buffer,n,d);h.setUint32(0,0x02014b50,true);h.setUint16(4,20,true);h.setUint16(6,20,true);h.setUint16(8,0x800,true);h.setUint16(14,0x21,true);h.setUint32(16,c,true);h.setUint32(20,d.length,true);h.setUint32(24,d.length,true);h.setUint16(28,n.length,true);h.setUint32(42,off,true);C.push(h.buffer,n);off+=30+n.length+d.length});const cs=C.reduce((s,a)=>s+a.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...P,...C,e.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const kol=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+const xe=s=>esc(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const E0=gun('1899-12-30'),NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',XB='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+/* stil no: 0 düz,1 başlık,2 sütun başlığı,3 metin,4 tarih,5 para,6 yüzde,7 sayı,8 not */
+const ST={txt:3,long:3,sel:3,link:3,date:4,money:5,pct:6,num:7,int:7,yil:3};
+const STIL=`${XB}<styleSheet ${NS}><numFmts count="2"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy"/><numFmt numFmtId="165" formatCode="#,##0.####"/></numFmts><fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="16"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><sz val="10"/><color rgb="FF5F5D58"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF3A3A3A"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFDEDBD3"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="9"><xf fontId="0"/><xf fontId="1" applyFont="1"/><xf fontId="2" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>${[0,164,3,9,165].map(n=>`<xf fontId="0" borderId="1" numFmtId="${n}" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>`).join('')}<xf fontId="3" applyFont="1"/></cellXfs></styleSheet>`;
+function satirlar(s,P){ // sayfa şeması -> satır nesneleri
+  if(s.key==='projeler')return P;if(s.genel)return DB[s.key];
+  const o=P.flatMap(p=>p[s.key].map(r=>({...r,_p:p})));return s.key==='aksiyonlar'?o.concat(DB.aksiyonlar.map(a=>({...a,_p:{kod:'GENEL',ad:''}}))):o;
+}
+function excelBlob(){
+  const S=SEMA.sayfalar,P=DB.projeler;
+  const sx=S.map(s=>{
+    const bag=s.key!=='projeler'&&!s.genel,cols=[...(bag?[{h:'Proje Kodu',t:'txt',w:17,_:r=>r._p.kod}]:[]),...s.cols,...(bag?[{h:'Proje Adı',t:'txt',w:44,_:r=>r._p.ad}]:[])];
+    const hc=(c,v,ref)=>{if(v===undefined||v===null||v==='')return`<c r="${ref}" s="${ST[c.t]}"/>`;if(c.t==='date')v=gun(v)-E0;if(c.t==='pct')v=v/100;return typeof v==='number'?`<c r="${ref}" s="${ST[c.t]}"><v>${v}</v></c>`:`<c r="${ref}" s="${ST[c.t]}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+    const R=satirlar(s,P),n=R.length+4;
+    return`${XB}<worksheet ${NS}><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c.w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1"><c r="A1" s="1" t="inlineStr"><is><t>${xe('ODE Yalıtım AR-GE: '+s.ad)}</t></is></c></row><row r="2"><c r="A2" s="8" t="inlineStr"><is><t>${xe(simdi()+' tarihinde programdan alındı. Yönetim sayfasındaki Excel dosyasından al bölümüyle geri aktarılabilir.')}</t></is></c></row><row r="4" ht="32" customHeight="1">${cols.map((c,i)=>`<c r="${kol(i)}4" s="2" t="inlineStr"><is><t>${xe(c.h)}</t></is></c>`).join('')}</row>${R.map((r,j)=>`<row r="${j+5}">${cols.map((c,i)=>hc(c,c._?c._(r):c.k?r[c.k]:HES[c.h](r),kol(i)+(j+5))).join('')}</row>`).join('')}</sheetData><autoFilter ref="A4:${kol(cols.length-1)}${n}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape"/></worksheet>`});
+  const ct='application/vnd.openxmlformats-officedocument.spreadsheetml.',rt='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return zipYap([['[Content_Types].xml',`${XB}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/>${S.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${ct}worksheet+xml"/>`).join('')}</Types>`],
+  ['_rels/.rels',`${XB}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rt}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',`${XB}<workbook ${NS} xmlns:r="${rt}"><sheets>${S.map((s,i)=>`<sheet name="${xe(s.ad)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+  ['xl/_rels/workbook.xml.rels',`${XB}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${S.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${rt}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${rt}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',STIL],...sx.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x])]);
+}
+function excelVer(){indir('ODE_ARGE_Projeler_'+bugun()+'.xlsx',excelBlob());bilgi('Excel dosyası indirildi.')}
+async function zipAc(buf){
+  const u=new Uint8Array(buf),v=new DataView(buf);let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Bu dosya geçerli bir Excel (.xlsx) dosyası değil.');
+  const o={},td=new TextDecoder();let p=v.getUint32(e+16,true);
+  for(let i=v.getUint16(e+10,true);i>0;i--){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),lo=v.getUint32(p+42,true),ad=td.decode(u.subarray(p+46,p+46+nl)),b=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),d=u.slice(b,b+cs);o[ad]=async()=>m===0?td.decode(d):await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true)}
+  return o;
+}
+async function excelOku(buf){
+  const z=await zipAc(buf),dp=new DOMParser(),x=async n=>z[n]?dp.parseFromString(await z[n](),'application/xml'):null,T=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+  const wb=await x('xl/workbook.xml');if(!wb)throw new Error('Excel dosyası okunamadı. Dosya parola ile şifrelenmiş olabilir.');
+  const rel={};T(await x('xl/_rels/workbook.xml.rels'),'Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const ssx=await x('xl/sharedStrings.xml'),met=n=>T(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join(''),ss=ssx?T(ssx,'si').map(met):[],o={};
+  for(const s of T(wb,'sheet')){const s0=SEMA.sayfalar.find(q=>q.ad===s.getAttribute('name'));if(!s0)continue;
+    const t=rel[s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')],d=await x(t.startsWith('/')?t.slice(1):'xl/'+t),satir=[];
+    T(d,'row').forEach(r=>{const a=[];T(r,'c').forEach(c=>{let k=0;for(const h of c.getAttribute('r').replace(/\d/g,''))k=k*26+h.charCodeAt(0)-64;const ty=c.getAttribute('t'),v=T(c,'v')[0];let w=ty==='inlineStr'?met(c):v?v.textContent:'';if(ty==='s'&&v)w=ss[+w];else if(v&&(!ty||ty==='n'))w=+w;else if(ty==='e')w='';a[k-1]=w});satir.push(a)});
+    const bag=s0.key!=='projeler'&&!s0.genel,z1=bag?['Proje Kodu']:[],hi=satir.findIndex(a=>[...z1,...s0.cols.filter(c=>c.z).map(c=>c.h)].every(h=>a.includes(h)));if(hi<0)throw new Error(`“${s0.ad}” sayfasında sütun başlıkları bulunamadı.`);
+    const H=satir[hi];
+    o[s0.key]=satir.slice(hi+1).map(a=>{const r={};s0.cols.forEach(c=>{if(!c.k)return;const i=H.indexOf(c.h);let v=i<0?undefined:a[i];if(typeof v==='string')v=v.trim();if(v===undefined||v===''){if(i>=0)r[c.k]='';return}
+      if(c.t==='date'){if(typeof v==='number')v=isoG(Math.floor(v)+E0);else{const m=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(v);if(m)v=`${m[3]}-${pad(m[2])}-${pad(m[1])}`;else if(!/^\d{4}-\d\d-\d\d$/.test(v))throw new Error(`${s0.ad}: “${c.h}” sütununda tarih anlaşılamadı: ${v}`)}}
+      else if(c.t==='pct'&&typeof v==='number')v=Math.round(v*1e6)/1e4;
+      else if(['money','num','int','yil'].includes(c.t)&&typeof v!=='number'){const n=Number(v);if(isNaN(n))throw new Error(`${s0.ad}: “${c.h}” sütununda sayı bekleniyordu: ${v}`);v=n}
+      else if(['txt','long','link'].includes(c.t)||c.t==='sel'&&c.l!=='p5')v=String(v);
+      r[c.k]=v});if(bag)r._kod=String(a[H.indexOf('Proje Kodu')]||'').trim();return r}).filter(r=>Object.keys(r).some(k=>k!=='_kod'&&r[k]!==''));
+  }
+  return o;
+}
+function excelUygula(db,X){
+  const tem=r=>{const o={id:uid()};Object.keys(r).forEach(k=>{if(k!=='_kod'&&r[k]!=='')o[k]=r[k]});return o};
+  X.projeler.forEach(r=>{let p=db.projeler.find(x=>x.kod===r.kod);if(!p){p={id:uid(),kod:r.kod,gecmis:[]};ALT.forEach(k=>p[k]=[]);db.projeler.push(p)}
+    Object.keys(r).forEach(k=>{if(r[k]==='')delete p[k];else p[k]=r[k]});if(p.yoneticiEmail)p.yoneticiEmail=ep(p.yoneticiEmail);
+    ALT.forEach(k=>{if(X[k])p[k]=X[k].filter(q=>q._kod===r.kod).map(tem)});p.gecmis.unshift({t:simdi(),kim:ben?ben.ad:'',ne:'Excel dosyasından güncellendi'})});
+  if(X.aksiyonlar)db.aksiyonlar=X.aksiyonlar.filter(q=>q._kod==='GENEL').map(tem);
+  ['fikirler','yilHedef'].forEach(k=>{if(X[k])db[k]=X[k].map(tem)});norm(db);
+}
+async function excelAl(f){
+  const X=await excelOku(await f.arrayBuffer());if(!X.projeler)throw new Error('Dosyada “Projeler” sayfası yok.');
+  const kd=X.projeler.map(p=>p.kod),bz=X.projeler.find(p=>!/^\d{4}-[A-Z]{2}-[A-Z]{3}-\d{3}$/.test(p.kod||''));if(bz)throw new Error('Proje kodu hatalı: “'+(bz.kod||'boş')+'”. Örnek: 2026-UR-MEM-001');
+  const cift=kd.find((k,i)=>kd.indexOf(k)!==i);if(cift)throw new Error('Proje kodu iki kez kullanılmış: '+cift);
+  const sah=ALT.flatMap(k=>(X[k]||[]).filter(r=>!kd.includes(r._kod)&&!(k==='aksiyonlar'&&r._kod==='GENEL')).map(r=>SY[k].ad+': '+(r._kod||'kod boş')));if(sah.length)throw new Error('Projeler sayfasında olmayan koda bağlı satır var. '+sah.slice(0,3).join(', '));
+  X.projeler.forEach(r=>dogrula('projeler',[r]));
+  const yeni=kd.filter(k=>!DB.projeler.some(p=>p.kod===k)).length;
+  if(!await sor('Excel verisi aktarılsın mı?',`${kd.length-yeni} proje Excel’deki değerlerle güncellenecek, ${yeni} yeni proje eklenecek. Genel aksiyonlar, fikir havuzu ve bölüm hedefleri Excel’deki listeyle değiştirilecek.`,'Aktar'))return;
+  await kul(db=>excelUygula(db,X),'Excel dosyasından aktarım: '+f.name);
+}
+
+/* ===== Başlat ===== */
+(async()=>{const v=await veriYukle();DB=v?norm(v):null;ciz();window.HAZIR=true})();
+</script>
+</body>
+</html>
